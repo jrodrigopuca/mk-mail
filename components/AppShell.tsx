@@ -61,8 +61,8 @@ function Frame({ children }: { children: ReactNode }) {
           {children}
         </PaneScaffold>
       ) : (
-        // The "coming soon" destinations have a single pane (see app.css, .single-pane).
-        <PaneScaffold variant="supporting" pane="main" className="single-pane">
+        // The "coming soon" destinations have a single pane, which fills the width (matekit 0.1.1).
+        <PaneScaffold variant="supporting" pane="main">
           <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} />
           {children}
         </PaneScaffold>

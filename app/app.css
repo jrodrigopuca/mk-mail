@@ -32,15 +32,6 @@ body {
   border: 0;
 }
 
-/* --- Single-pane scaffold (coming soon, not found) ---
-   matekit finding: from 840 px the "supporting" variant reserves the supporting column even when
-   there is no supporting Pane, leaving an empty 360 px strip. This sets the private grid variable
-   back to one column. */
-.single-pane > .mk-pane-scaffold-grid {
-  --_panes: [main-start list-start detail-start extra-start supporting-start] minmax(0, 1fr)
-    [main-end list-end detail-end extra-end supporting-end];
-}
-
 /* --- Avatar --- */
 .avatar {
   position: relative;
@@ -261,4 +252,14 @@ body {
   color: var(--md-sys-color-outline);
   font: var(--md-sys-typescale-body-small-weight) var(--md-sys-typescale-body-small-size) / var(--md-sys-typescale-body-small-line-height)
     var(--md-sys-typescale-body-small-font);
+}
+
+/* --- Snackbar above the navigation bar ---
+   matekit finding (same as the FAB slot): the host does not know about the NavigationSuite's bar;
+   `--mk-snackbar-offset` is the public way to raise it, with the suite's bar media query repeated.
+   64 is the bar's height (the bar already takes the bottom safe area, the host adds it too). */
+@media (width < 37.5rem), (height < 30rem) {
+  :root {
+    --mk-snackbar-offset: 64px;
+  }
 }

@@ -17,6 +17,9 @@ interface AvatarProps {
  * renders in Server Components and at build time): a broken `<img alt="">` paints nothing in the
  * three engines, and a loaded one covers the initials.
  *
+ * `loading="lazy"`: React 19 adds a `<link rel="preload">` for every eager `<img>` in the server
+ * HTML; with avatars in hidden panes Chrome then warns "preloaded but not used".
+ *
  * A plain `<img>`, not `next/image`: with a string `src` next/image does not add the basePath
  * either, and a static export has no optimizer for SVGs anyway.
  */
@@ -25,7 +28,7 @@ export function Avatar({ account, size = 40 }: AvatarProps) {
     <span className="avatar" style={{ inlineSize: size, blockSize: size }} aria-hidden="true">
       <span className="avatar-initials">{initials(account)}</span>
       {account.avatar && (
-        <img src={`${BASE_PATH}/avatars/avatar-${account.avatar}.svg`} alt="" width={size} height={size} decoding="async" />
+        <img src={`${BASE_PATH}/avatars/avatar-${account.avatar}.svg`} alt="" width={size} height={size} loading="lazy" decoding="async" />
       )}
     </span>
   )

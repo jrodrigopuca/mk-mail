@@ -50,7 +50,7 @@ const MAILBOX_LABEL: Record<MailboxType, string> = {
 export function InboxListPane({ emails }: { emails: Email[] }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { openCompose } = useCompose()
+  const { openCompose, drafts } = useCompose()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set())
   const [atTop, setAtTop] = useState(true)
@@ -81,7 +81,9 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
   return (
     <Pane
       name="list"
+      // matekit's landmark recipe: the list is the `main` when it is the scaffold's `pane` ("/").
       render={<section aria-labelledby="inbox-title" />}
+      role={pathname?.startsWith('/inbox/') ? undefined : 'main'}
       onScroll={(e) => setAtTop(e.currentTarget.scrollTop < 8)}
     >
       <TopAppBar className="inbox-bar">
@@ -133,6 +135,23 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
       )}
 
       <List variant="segmented" aria-label="Emails" className="email-list">
+        {/* Drafts saved from the compose dialog (client state): opening one reopens compose. */}
+        {drafts.map((draft) => (
+          <ListItem key={draft.id} align="top" className="email-item">
+            <ListItemLeading variant="avatar">
+              <Avatar account={currentAccount} />
+            </ListItemLeading>
+            <ListItemOverline>Me · Just now · Draft</ListItemOverline>
+            <ListItemHeadline>
+              <ListItemAction aria-haspopup="dialog" onClick={() => openCompose(draft, draft.id)}>
+                {draft.subject.trim() || '(No subject)'}
+              </ListItemAction>
+            </ListItemHeadline>
+            {(draft.body.trim() || draft.to.trim()) && (
+              <ListItemSupporting className="email-preview">{draft.body.trim() || `To: ${draft.to}`}</ListItemSupporting>
+            )}
+          </ListItem>
+        ))}
         {emails.map((email) => {
           const isSelected = selected.has(email.id)
           return (

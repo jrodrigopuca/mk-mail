@@ -1,4 +1,8 @@
-# Hallazgos en matekit (@matekit/react 0.1.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1)
+
+> **Estado (0.1.1, 2026-11-30):** los hallazgos 1, 2 y 12 y el M13 (abajo) están **resueltos** en
+> `@matekit/react@0.1.1`; mk-mail ya usa esa versión, sin el rodeo del 2 y con la receta nueva del 12.
+> Los demás siguen abiertos.
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -10,7 +14,7 @@ oscuro. **No** probado en Safari/WebKit, Firefox, táctil real ni lectores de pa
 
 ## Errores
 
-### 1. Search: `SearchBarTrailing` queda antes del input en el orden de tabulación
+### 1. Search: `SearchBarTrailing` queda antes del input en el orden de tabulación — RESUELTO en 0.1.1
 
 - **Qué:** las partes `SearchBarLeading`/`SearchBarTrailing` se dibujan en el DOM antes del
   `<input>`, y la grilla las ubica visualmente. Con un botón en `SearchBarTrailing` (el avatar de
@@ -20,9 +24,11 @@ oscuro. **No** probado en Safari/WebKit, Firefox, táctil real ni lectores de pa
 - **Impacto:** orden de foco distinto del visual (WCAG 2.4.3). En el teclado de un teléfono, "siguiente"
   salta en el orden equivocado.
 - **Rodeo:** ninguno (queda visible para corregirlo en la librería).
+- **Resuelto en 0.1.1 (M1):** verificado con Tab a 1440 px: `… Groups > Search emails > Accounts`. Sin
+  cambios en mk-mail (las partes ya eran hijas directas de `SearchBar`).
 - **Sugerencia:** dibujar leading, input, trailing en ese orden en el DOM.
 
-### 2. PaneScaffold: un solo panel deja una columna vacía desde 840 px
+### 2. PaneScaffold: un solo panel deja una columna vacía desde 840 px — RESUELTO en 0.1.1
 
 - **Qué:** con `variant="supporting"` y solo `<Pane name="main">` (las pantallas "coming soon"), desde
   840 px la grilla reserva la pista del panel `supporting` aunque no exista: queda una franja vacía de
@@ -34,6 +40,10 @@ oscuro. **No** probado en Safari/WebKit, Firefox, táctil real ni lectores de pa
   **variable privada** de la grilla. Frágil ante cualquier cambio interno.
 - **Sugerencia:** `:has(> .mk-pane[data-pane='supporting'])` (y `detail`) en las reglas de dos y tres
   paneles, o una variante/prop para "un solo panel".
+
+- **Resuelto en 0.1.1 (M2):** se quitó el rodeo (la regla `.single-pane` de `app/app.css` y su clase en
+  `AppShell.tsx`). Verificado en `/groups/`: el panel mide 728 px en una ventana de 840 y 1328 en una de
+  1440 (todo el ancho menos el rail de 96 y los márgenes), sin columna vacía.
 
 ### 3. List: no hay estado "seleccionado" público para multiselección
 
@@ -70,6 +80,11 @@ Sugerencia: un atributo con la forma resuelta no sirve sin JS; quizás documenta
 constante exportada (como `WINDOW_WIDTH`) en forma de cadena lista para `@media`, o una clase utilitaria
 "solo con barra / solo con rail".
 
+**Lo mismo con el snackbar (0.1.1):** sobre la barra de navegación el snackbar la tapaba; matekit
+ofrece `--mk-snackbar-offset` (público, bien), pero la app tiene que repetir el media query de la barra
+para darle 64 px (`app/app.css`). Además el snackbar queda encima del `ExtendedFab` del inbox en el
+teléfono (Compose sube el FAB por encima del snackbar); no hay coordinación entre los dos y se dejó así.
+
 ### 7. Íconos: faltan los de una app de correo
 
 El set (36) no tiene inbox, article, chat, group, send, schedule, attach. Se usaron los paths de
@@ -99,13 +114,26 @@ Se usó 40. Menor.
 
 ## Documentación
 
-### 12. Landmarks de `Pane`: sin `main` en el teléfono
+### 12. Landmarks de `Pane`: sin `main` en el teléfono — RESUELTO en 0.1.1
 
 La doc sugiere `render={<main />}` para el detalle y `<nav>`/`<section>` para la lista. En un teléfono
 en `/` el detalle está oculto (`visibility: hidden`), así que la página queda **sin landmark `main`**
 (verificado: `main visible=false`). No hay una receta en la doc para esto; quizás conviene que la doc
 proponga `<main>` en la raíz del scaffold (con la suite como `nav` adentro) o cambiar el landmark según
 el panel actual.
+
+- **Resuelto en 0.1.1 (M3), con receta nueva:** cada panel es un `<section aria-labelledby>` y el que
+  es el `pane` del scaffold lleva `role="main"`. En mk-mail la lista lo lleva en `/` y el detalle en
+  `/inbox/<id>/` (`EmailDetailPane` recibe `isCurrent`, porque lo comparten las dos rutas). Verificado:
+  exactamente un `main` visible a 390 y 1440 en `/` (la lista), `/inbox/4/` (el detalle) y `/groups/`.
+
+### M13. Search: en un teléfono apaisado la vista no era a pantalla completa — RESUELTO en 0.1.1
+
+- **Qué:** `view="auto"` elegía solo por el ancho, así que un teléfono apaisado (≈ 844×390) recibía la
+  lista acoplada, y con el teclado abierto quedaba una franja mínima. Lo encontró el dueño probando en
+  Android (no salió en las pruebas de Chromium de escritorio, que eran a 390 de ancho).
+- **Resuelto en 0.1.1:** `auto` también es pantalla completa en ventanas bajas (< 480 px de alto).
+  Verificado a 844×390: la vista de búsqueda es un `<dialog>` modal de 844×390.
 
 ### 13. Snackbar con acción: `indefinite` cruza la navegación
 

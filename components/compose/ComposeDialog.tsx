@@ -12,6 +12,11 @@ import {
   IconButton,
   InputChip,
   KeyboardIcon,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  MoreVertIcon,
   Stack,
   SwipeVerticalIcon,
   TextField,
@@ -37,6 +42,10 @@ export interface Draft {
 interface ComposeDialogProps {
   open: boolean
   initial: Draft
+  headline: string
+  /** A close request (X, Escape, scrim, back): the provider saves the draft if it has content. */
+  onClose: (draft: Draft) => void
+  /** The explicit "Discard" from the header menu. */
   onDiscard: (draft: Draft) => void
   onSend: (draft: Draft) => void
 }
@@ -46,7 +55,7 @@ interface ComposeDialogProps {
  * `view="auto"`), a basic one with the same header elsewhere. "Schedule send" opens matekit's time
  * picker (scroll wheel, switchable to keyboard entry).
  */
-export function ComposeDialog({ open, initial, onDiscard, onSend }: ComposeDialogProps) {
+export function ComposeDialog({ open, initial, headline, onClose, onDiscard, onSend }: ComposeDialogProps) {
   const formId = useId()
   const [draft, setDraft] = useState(initial)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -61,7 +70,9 @@ export function ComposeDialog({ open, initial, onDiscard, onSend }: ComposeDialo
     onSend(draft)
   }
 
-  const requestClose = (_reason: DialogCloseReason) => onDiscard(draft)
+  // matekit's Dialog only asks to close (`onClose(reason)`); every reason (the X, Escape, the scrim,
+  // Android's back, which arrives as a cancel) means "put it away", never "throw it away".
+  const requestClose = (_reason: DialogCloseReason) => onClose(draft)
 
   const Picker = pickerMode === 'scroll' ? TimeScroll : TimeInput
 
@@ -69,11 +80,21 @@ export function ComposeDialog({ open, initial, onDiscard, onSend }: ComposeDialo
     <>
       <Dialog view="auto" open={open} onClose={requestClose} className="compose-dialog">
         <DialogHeader>
-          <DialogClose label="Discard draft" />
-          <DialogHeadline>{initial.subject ? 'Reply' : 'New message'}</DialogHeadline>
+          <DialogClose label="Save draft and close" />
+          <DialogHeadline>{headline}</DialogHeadline>
           <Button variant="text" type="submit" form={formId}>
             {draft.sendAt ? 'Schedule' : 'Send'}
           </Button>
+          <Menu>
+            <MenuTrigger>
+              <IconButton label="More options">
+                <MoreVertIcon />
+              </IconButton>
+            </MenuTrigger>
+            <MenuContent>
+              <MenuItem onClick={() => onDiscard(draft)}>Discard</MenuItem>
+            </MenuContent>
+          </Menu>
         </DialogHeader>
         <DialogContent>
           <form id={formId} onSubmit={submit}>
