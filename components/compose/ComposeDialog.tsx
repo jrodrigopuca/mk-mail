@@ -3,7 +3,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import {
   Button,
-  DialogActions,
   Dialog,
   DialogClose,
   DialogContent,
@@ -11,25 +10,21 @@ import {
   DialogHeadline,
   IconButton,
   InputChip,
-  KeyboardIcon,
   Menu,
   MenuContent,
   MenuItem,
   MenuTrigger,
   MoreVertIcon,
   Stack,
-  SwipeVerticalIcon,
   TextField,
   TextFieldInput,
   TextFieldLabel,
   TextFieldTextarea,
-  TimeInput,
-  TimePickerDialog,
-  TimeScroll,
   type DialogCloseReason,
 } from '@matekit/react'
 
 import { formatTime } from './ComposeProvider'
+import { ScheduleTimeDialog } from './ScheduleTimeDialog'
 
 export interface Draft {
   to: string
@@ -59,8 +54,7 @@ export function ComposeDialog({ open, initial, headline, onClose, onDiscard, onS
   const formId = useId()
   const [draft, setDraft] = useState(initial)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [pickerMode, setPickerMode] = useState<'scroll' | 'input'>('scroll')
-  const [pickerDraft, setPickerDraft] = useState('08:00')
+  const [pickerInitial, setPickerInitial] = useState('08:00')
 
   const set = (field: keyof Omit<Draft, 'sendAt'>) => (e: { target: { value: string } }) =>
     setDraft((d) => ({ ...d, [field]: e.target.value }))
@@ -73,8 +67,6 @@ export function ComposeDialog({ open, initial, headline, onClose, onDiscard, onS
   // matekit's Dialog only asks to close (`onClose(reason)`); every reason (the X, Escape, the scrim,
   // Android's back, which arrives as a cancel) means "put it away", never "throw it away".
   const requestClose = (_reason: DialogCloseReason) => onClose(draft)
-
-  const Picker = pickerMode === 'scroll' ? TimeScroll : TimeInput
 
   return (
     <>
@@ -130,7 +122,7 @@ export function ComposeDialog({ open, initial, headline, onClose, onDiscard, onS
                     removeLabel="Send now instead"
                     onRemove={() => setDraft((d) => ({ ...d, sendAt: null }))}
                     onClick={() => {
-                      setPickerDraft(draft.sendAt ?? '08:00')
+                      setPickerInitial(draft.sendAt ?? '08:00')
                       setPickerOpen(true)
                     }}
                   >
@@ -141,7 +133,7 @@ export function ComposeDialog({ open, initial, headline, onClose, onDiscard, onS
                     variant="tonal"
                     size="sm"
                     onClick={() => {
-                      setPickerDraft('08:00')
+                      setPickerInitial('08:00')
                       setPickerOpen(true)
                     }}
                   >
@@ -154,34 +146,15 @@ export function ComposeDialog({ open, initial, headline, onClose, onDiscard, onS
         </DialogContent>
       </Dialog>
 
-      <TimePickerDialog open={pickerOpen} onClose={() => setPickerOpen(false)}>
-        <DialogHeadline>{pickerMode === 'scroll' ? 'Schedule send' : 'Enter time'}</DialogHeadline>
-        <DialogContent>
-          <Picker value={pickerDraft} onValueChange={setPickerDraft} hourCycle={12} />
-        </DialogContent>
-        <DialogActions>
-          <IconButton
-            label={pickerMode === 'scroll' ? 'Switch to text input mode' : 'Switch to scroll mode'}
-            onClick={() => setPickerMode(pickerMode === 'scroll' ? 'input' : 'scroll')}
-            style={{ marginInlineEnd: 'auto' }}
-          >
-            {pickerMode === 'scroll' ? <KeyboardIcon /> : <SwipeVerticalIcon />}
-          </IconButton>
-          <Button variant="text" onClick={() => setPickerOpen(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant="text"
-            disabled={pickerDraft === ''}
-            onClick={() => {
-              setDraft((d) => ({ ...d, sendAt: pickerDraft }))
-              setPickerOpen(false)
-            }}
-          >
-            OK
-          </Button>
-        </DialogActions>
-      </TimePickerDialog>
+      <ScheduleTimeDialog
+        open={pickerOpen}
+        initial={pickerInitial}
+        onCancel={() => setPickerOpen(false)}
+        onConfirm={(time) => {
+          setDraft((d) => ({ ...d, sendAt: time }))
+          setPickerOpen(false)
+        }}
+      />
     </>
   )
 }

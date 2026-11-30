@@ -141,7 +141,78 @@ Por diseño (WCAG 2.2.1) un snackbar con acción no se va solo. En una app con r
 cambiar de destino (ej. "Conversation archived · Undo" sigue en Groups). La doc podría sugerir
 cancelarlo con `signal` al navegar. No se cambió.
 
+## Direct Messages (0.1.1, 2026-11-30)
+
+Hallazgos al construir `/messages/` (chat) con componentes que el inbox no usaba: `Toolbar`,
+`SplitButton`, `SuggestionChip` en `ChipGroup`, `Badge`, `LoadingIndicator`, `DividerSubhead`,
+`Tooltip`, `MenuSub`. Verificado en Chromium headless a 390, 390×500, 840 y 1440, claro y oscuro.
+
+### 14. Toolbar con un campo de texto: el botón Enviar queda fuera del Tab
+
+- **Qué:** el composer es un `Toolbar` (como pidió el dueño) con Adjuntar, el `TextFieldTextarea` y el
+  `SplitButton`. El foco itinerante de la toolbar deja una sola parada de Tab entre sus botones (la de
+  Adjuntar, que va antes del campo) y el campo, que no es una parada, queda aparte. Desde el campo,
+  Tab **sale** de la toolbar: Enviar y "More send options" tienen `tabindex="-1"`. Para llegar hay que
+  hacer Mayús+Tab hasta Adjuntar y seguir con las flechas (que saltean el campo).
+- **Evidencia:** Tab desde el campo con texto → `BODY` → "Open navigation". Los `tabindex` de la
+  toolbar: `Attach a file 0 | Send -1 | More send options -1`.
+- **Impacto:** con teclado, Enter envía (así que se puede usar), pero "Schedule send" y "Send without
+  notification" quedan escondidos detrás de un recorrido que nadie adivina.
+- **Rodeo:** ninguno (queda tal cual para la librería).
+- **Sugerencia:** que la toolbar trate un campo de texto como límite (los botones de cada lado del
+  campo con su propia parada), o documentar que un `Toolbar` no lleva campos y mostrar el patrón del
+  composer (campo afuera, botones adentro).
+
+### 15. NavigationSuite no se puede ocultar en una pantalla inmersiva
+
+- **Qué:** en un teléfono, dentro de la conversación la barra de navegación sigue debajo del composer
+  (Google Messages la oculta). Compose tiene `NavigationSuiteType.None`; `NavigationSuite` solo acepta
+  `auto | bar | rail`.
+- **Evidencia:** captura a 390×500: quedan unos 200 px para los mensajes entre la barra superior, las
+  respuestas sugeridas, el composer y la barra de navegación. Con el teclado abierto
+  (`interactive-widget=resizes-content`) queda menos.
+- **Rodeo:** ninguno.
+- **Sugerencia:** `layout="none"` (o `hidden`) que la quite y le devuelva la zona segura de abajo al
+  scaffold.
+
+### 16. Toolbar docked: nada encima, y la zona segura de abajo puede duplicarse
+
+- **Qué:** la doc pide la toolbar como último hijo del contenedor que se desplaza, pegada sola con
+  `position: sticky`. No hay lugar para lo que va encima de ella (las respuestas sugeridas, el botón
+  "New messages"). Además la docked suma `env(safe-area-inset-bottom)` aunque abajo esté la barra de
+  navegación de la suite, que ya la toma: en un iPhone el composer podría tener ese relleno de más.
+- **Rodeo:** "matekit finding" en `components/messages/ChatPane.tsx`: un `div.composer-dock` sticky
+  envuelve las sugerencias y la toolbar (el sticky propio de la toolbar queda sin efecto). La zona
+  segura duplicada **no se pudo verificar** (Chromium de escritorio da `env() = 0`): está en
+  `docs/device-checklist.md`.
+- **Sugerencia:** documentar el caso o aceptar contenido "accessory" encima; y que la docked no sume la
+  zona segura cuando hay una barra de navegación debajo (el scaffold ya sabe con `:has()`).
+
+### 17. TextFieldTextarea no crece solo
+
+No tiene `maxRows`/auto-grow. El composer crece hasta 5 líneas con un `useLayoutEffect` que mide
+`scrollHeight` ("matekit finding" en `ChatPane.tsx`). `field-sizing: content` resolvería en Chromium,
+pero no está en todos los motores. Tampoco hay una variante compacta del campo sin etiqueta: el campo
+filled de 56 px sin `TextFieldLabel` (con `aria-label` y `placeholder`) anda, pero la doc no lo muestra.
+
+### 18. LoadingIndicator sin tamaño
+
+Como indicador de "escribiendo…" el contenido (48 px, `contained`) queda grande al lado de un avatar de
+32. No hay prop ni variable pública de tamaño. Se dejó así.
+
+### 19. Doc: patrón de "log" para un chat
+
+No es de un componente, pero la librería no dice nada sobre listas que crecen (chat, registro). Se
+decidió `role="log"` con `aria-live="off"` y una región `role="status"` aparte que anuncia **solo** los
+mensajes de otros (los propios no se leen dos veces). Podría ser una receta en la doc.
+
 ## Lo que anduvo bien (para no perderlo)
+
+- **Direct Messages (0.1.1):** `Badge` suelto en el contenido final de un ítem de lista (fluye sin
+  ajustes); `Tooltip` dentro de `MenuTrigger` (como dice la doc); `MenuSub` ("Forward to ›") con
+  puntero; `SplitButton` con `Menu` y `TimePickerDialog`; `ChipGroup layout="scroll"` con
+  `SuggestionChip`; `DividerSubhead` como separador de fecha con su `<h3>`; la receta de landmarks de
+  la 0.1.1 con un segundo list-detail. Sin avisos `MK_*` en `next dev` ni errores de hidratación.
 
 - **SSR / hidratación:** ninguna advertencia ni error de hidratación en `next build` + navegador, ni
   en `next dev` (donde salen los avisos `MK_*`): cero avisos de matekit.

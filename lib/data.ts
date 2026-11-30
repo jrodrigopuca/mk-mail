@@ -331,3 +331,6 @@ export function participants(email: Email): Account[] {
 
 /** Email paths are `/inbox/<id>/`. */
 export const emailHref = (id: number) => `/inbox/${id}/`
+
+/** The people in the sample data, for the other destinations (Direct Messages). */
+export const people = { teo, noemi, ilan, paz, ramiro, abril, yuki } as const

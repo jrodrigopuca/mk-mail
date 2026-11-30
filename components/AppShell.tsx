@@ -50,12 +50,13 @@ function Frame({ children }: { children: ReactNode }) {
   const { openCompose } = useCompose()
   const [railOpen, setRailOpen] = useState(false)
 
-  const inInbox = DESTINATIONS[0]!.matches(pathname)
-  const pane = pathname.startsWith('/inbox/') ? 'detail' : 'list'
+  // Inbox and Direct Messages are list-detail; "/inbox/<id>/" and "/messages/<id>/" look at the detail.
+  const listDetail = DESTINATIONS[0]!.matches(pathname) || pathname.startsWith('/messages')
+  const pane = /^\/(inbox|messages)\/[^/]+/.test(pathname) ? 'detail' : 'list'
 
   return (
     <>
-      {inInbox ? (
+      {listDetail ? (
         <PaneScaffold pane={pane}>
           <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} />
           {children}

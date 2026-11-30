@@ -263,3 +263,210 @@ body {
     --mk-snackbar-offset: 64px;
   }
 }
+
+/* --- Direct Messages: conversation list --- */
+.chat-list {
+  padding-inline: var(--md-sys-space-200);
+  padding-block-end: var(--md-sys-space-200);
+  box-sizing: border-box;
+}
+
+.chat-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-item[data-unread] .chat-preview {
+  color: var(--md-sys-color-on-surface);
+  font-weight: var(--md-sys-typescale-body-medium-weight-emphasized);
+}
+
+.chat-trailing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--md-sys-space-50);
+}
+
+.group-avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.group-avatar > .avatar {
+  position: absolute;
+  box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+}
+
+.group-avatar > .avatar:first-child {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.group-avatar > .avatar:last-child {
+  inset-block-end: 0;
+  inset-inline-end: 0;
+}
+
+/* --- Direct Messages: conversation --- */
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-space-100);
+  padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-200);
+  /* Short conversations sit at the bottom, next to the composer, as in a messaging app. */
+  margin-block-start: auto;
+}
+
+.chat-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-space-100);
+}
+
+.chat-day-divider h3 {
+  margin: 0;
+  text-align: center;
+}
+
+.msg-group {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--md-sys-space-100);
+  max-inline-size: min(85%, 36rem);
+}
+
+.msg-group[data-own] {
+  align-self: flex-end;
+}
+
+.msg-avatar {
+  flex: none;
+  margin-block-end: calc(var(--md-sys-typescale-label-small-line-height) + var(--md-sys-space-50));
+}
+
+.msg-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--md-sys-space-25);
+  min-inline-size: 0;
+}
+
+.msg-group[data-own] .msg-stack {
+  align-items: flex-end;
+}
+
+.msg-sender,
+.msg-meta {
+  padding-inline: var(--md-sys-space-150);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-small-weight) var(--md-sys-typescale-label-small-size) / var(--md-sys-typescale-label-small-line-height)
+    var(--md-sys-typescale-label-small-font);
+}
+
+.msg-row {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-space-25);
+  max-inline-size: 100%;
+}
+
+.msg-group[data-own] .msg-row {
+  flex-direction: row-reverse;
+}
+
+.bubble {
+  margin: 0;
+  padding: var(--md-sys-space-100) var(--md-sys-space-150);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: var(--md-sys-typescale-body-large-weight) var(--md-sys-typescale-body-large-size) / var(--md-sys-typescale-body-large-line-height)
+    var(--md-sys-typescale-body-large-font);
+}
+
+.msg-group[data-own] .bubble {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* Grouped bubbles: tighter inner corners, as in Google Messages. */
+.msg-row:not(:last-of-type) .bubble {
+  border-end-start-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.msg-row + .msg-row .bubble {
+  border-start-start-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.msg-group[data-own] .msg-row:not(:last-of-type) .bubble {
+  border-end-start-radius: var(--md-sys-shape-corner-large);
+  border-end-end-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+.msg-group[data-own] .msg-row + .msg-row .bubble {
+  border-start-start-radius: var(--md-sys-shape-corner-large);
+  border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+}
+
+/* The per-message options button: visible on hover/focus with a pointer, always on touch. */
+@media (hover: hover) {
+  .msg-row:not(:hover, :focus-within) .msg-options:not([aria-expanded='true']) {
+    opacity: 0;
+  }
+}
+
+.typing {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-space-100);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.typing-text {
+  font: var(--md-sys-typescale-label-medium-weight) var(--md-sys-typescale-label-medium-size) / var(--md-sys-typescale-label-medium-line-height)
+    var(--md-sys-typescale-label-medium-font);
+}
+
+.composer-dock {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.new-below {
+  display: flex;
+  justify-content: center;
+  padding-block-end: var(--md-sys-space-100);
+}
+
+.smart-replies {
+  padding: var(--md-sys-space-100) var(--md-sys-space-200);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+.composer {
+  align-items: flex-end;
+}
+
+.composer-field {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.composer-field textarea {
+  resize: none;
+  overflow-y: auto;
+}

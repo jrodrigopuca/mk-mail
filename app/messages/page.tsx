@@ -1,9 +1,7 @@
-import type { Metadata } from 'next'
+import { ChatPane } from '@/components/messages/ChatPane'
+import { chats } from '@/lib/chats'
 
-import { ComingSoon } from '@/components/ComingSoon'
-
-export const metadata: Metadata = { title: 'Direct Messages' }
-
-export default function Page() {
-  return <ComingSoon title="Direct Messages" />
+// "/messages/": the list on phones; with two panes, the first conversation next to it.
+export default function MessagesPage() {
+  return <ChatPane chat={chats[0]!} isCurrent={false} />
 }

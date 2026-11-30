@@ -18,6 +18,11 @@ watched from 320 to 1600 px wide and on real devices.
 - **Compose:** a `Dialog` with `view="auto"` (full screen on phones), with "Schedule send" through
   `TimePickerDialog` (scroll wheel or keyboard entry).
 - **Accounts:** a modal `BottomSheet` opened from the avatar in the search bar.
+- **Direct Messages:** a chat in the same list-detail layout: conversations with unread `Badge`s,
+  message bubbles grouped by sender with `DividerSubhead` date separators, a typing
+  `LoadingIndicator`, smart replies as `SuggestionChip`s, a per-message `Menu` with a submenu, and a
+  docked `Toolbar` composer with a growing text field and a `SplitButton` (send, schedule, send
+  silently). Enter sends with a physical keyboard; on touch keyboards Enter adds a line.
 - Light and dark follow the system; every color comes from matekit's tokens.
 
 Pages render at build time as Server Components; only the interactive parts (navigation state,
@@ -59,13 +64,17 @@ app/
   (inbox)/layout.tsx         the inbox list pane, shared by "/" and every email
   (inbox)/page.tsx           "/": the first email next to the list (two panes)
   (inbox)/inbox/[id]/page.tsx one static page per email (deep links)
-  articles/ messages/ groups/ "coming soon" destinations, as in Reply
+  messages/layout.tsx        Direct Messages: conversation list + client chat store
+  messages/[id]/page.tsx     one static page per conversation
+  articles/ groups/          "coming soon" destinations, as in Reply
 components/
   AppShell.tsx               PaneScaffold + NavigationSuite + modal rail (client)
   inbox/                     list pane, selection, account sheet
   detail/                    email detail pane (server) with small client islands
   compose/                   compose dialog and time picker
+  messages/                  conversation list, conversation view, chat store
 lib/data.ts                  sample accounts and emails (fictional)
+lib/chats.ts                 sample conversations (fictional)
 docs/
   matekit-findings.md        what this app found in matekit (Spanish)
   device-checklist.md        manual testing on devices (Spanish)

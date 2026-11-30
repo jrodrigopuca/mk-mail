@@ -69,3 +69,31 @@ Nada de esto se probó todavía: la verificación automática fue solo en Chromi
 - [ ] Estrella y selección responden al primer toque (no hace falta doble toque).
 - [ ] Snackbar de "Archive": aparece por encima de la barra de navegación, "Undo" vuelve al correo.
 - [ ] Texto grande del sistema (accesibilidad): nada se superpone en la lista ni en el diálogo.
+
+## Direct Messages (`/mk-mail/messages/`) — Android Chrome primero
+
+Se pidió `interactive-widget=resizes-content` en el viewport: en Chrome Android el teclado achica la
+ventana (y `100dvh`), así el composer queda arriba del teclado. Safari lo ignora.
+
+- [ ] **Teclado y composer (Android):** al tocar el campo, el teclado no tapa el composer ni las
+      respuestas sugeridas; el último mensaje sigue visible o queda a un desplazamiento.
+- [ ] **Teclado y composer (iPhone):** lo mismo en Safari (sin `interactive-widget`): anotar si el
+      composer queda detrás del teclado o si la página se corre.
+- [ ] **Enter en el teclado en pantalla:** agrega una línea (no envía); se envía con el botón Send.
+      Con teclado físico (tablet, Chromebook): Enter envía y Mayús+Enter agrega línea.
+- [ ] **El campo crece** hasta 5 líneas y después hace scroll adentro.
+- [ ] **Zona segura de abajo (iPhone):** el composer no tiene un hueco de más entre su borde y la
+      barra de navegación (hallazgo 16).
+- [ ] **Abrir una conversación:** arranca al final (último mensaje visible).
+- [ ] **"Escribiendo…":** en Ilan Okafor aparece el indicador y a los 4 s llega "Found it!…". Si antes
+      se desplazó hacia arriba, no salta: aparece "New messages" y al tocarlo baja.
+- [ ] **TalkBack/VoiceOver:** el mensaje que llega se anuncia una vez ("Ilan: Found it!…"); los propios
+      no se anuncian; cada burbuja se lee con quién y la hora.
+- [ ] **Respuestas sugeridas:** se desplazan con el dedo si no entran; tocar una la envía y desaparecen.
+- [ ] **Menú de un mensaje (⋮):** Copy copia (pegar en otra app); "Forward to ›" abre el submenú con
+      el dedo; Delete borra y Undo lo devuelve.
+- [ ] **Send ▾:** "Schedule send…" abre la rueda del time picker; "Send without notification" envía.
+- [ ] **Tooltips:** una pulsación larga en Adjuntar o en ⋮ muestra el nombre.
+- [ ] **Barra de navegación** abajo dentro de la conversación: anotar si molesta (hallazgo 15).
+- [ ] **Badge** de no leídos en la lista: desaparece al abrir la conversación.
+- [ ] **Apaisado:** el composer y el teclado juntos dejan ver algún mensaje.

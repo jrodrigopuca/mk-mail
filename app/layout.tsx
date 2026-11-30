@@ -19,6 +19,10 @@ export const viewport: Viewport = {
   // non-zero with viewport-fit=cover (notch, home indicator).
   viewportFit: 'cover',
   colorScheme: 'light dark',
+  // Android Chrome: the on-screen keyboard shrinks the layout viewport (and so 100dvh, the
+  // PaneScaffold's height), so the chat composer stays above the keyboard instead of under it.
+  // Safari ignores it and resizes the visual viewport only (see docs/device-checklist.md).
+  interactiveWidget: 'resizes-content',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
