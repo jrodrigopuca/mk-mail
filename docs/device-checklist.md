@@ -153,3 +153,23 @@ tablet o apaisado). No está en la barra de navegación.
 - [ ] **Compartir:** en Android/iPhone abre la hoja de compartir del sistema; en escritorio copia el
       enlace ("Link copied").
 - [ ] **Tapas:** las formas se ven bien en claro, oscuro, cada paleta y contraste alto.
+
+## Groups (`/mk-mail/groups/`)
+
+- [ ] **Joined / Discover:** el grupo de botones conectado cambia la lista; con TalkBack/VoiceOver se
+      anuncia cuál está elegido.
+- [ ] **Join / Joined:** tocar une o deja el grupo y aparece el snackbar con Undo; el lector anuncia
+      "Joined, <grupo>, presionado".
+- [ ] **FAB "+" (teléfono):** abre New group / New event / Invite people encima de la barra; el último
+      botón de la grilla queda por encima del FAB al llegar al final (hallazgo 34).
+- [ ] **FAB "+" (tablet, rail):** anotar cómo se ve el menú que se abre hacia abajo desde el rail
+      (hallazgo 35).
+- [ ] **Invite people:** la hoja lateral entra desde el borde; se cierra con atrás, la X o tocando
+      afuera; con el teclado en pantalla no tapa los botones.
+- [ ] **Página del grupo (teléfono):** "Details" (ⓘ) abre "About this group"; atrás (la flecha o el
+      gesto del sistema) vuelve a la actividad.
+- [ ] **Página del grupo (tablet apaisada):** actividad y detalles lado a lado, sin el botón ⓘ.
+- [ ] **Menú de un miembro:** "Mute ›" abre el submenú con el dedo; Message lleva a Direct Messages.
+- [ ] **Highlights (ⓘ):** la ayuda enriquecida se abre al tocar y se cierra al tocar afuera.
+- [ ] **Mute:** con el switch encendido, las opciones de notificación quedan deshabilitadas.
+- [ ] **Leave group:** la alerta pide confirmar; "Leave" en rojo; después aparece "Join group".

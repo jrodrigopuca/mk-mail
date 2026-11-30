@@ -28,6 +28,10 @@ watched from 320 to 1600 px wide and on real devices.
   "Featured" strip that approximates a carousel with scroll snapping, article `Card`s with abstract
   cover art made of matekit's Expressive `Shape`s (no photos), and article pages with a medium
   `TopAppBar`, reading progress and related articles.
+- **Groups:** a `ButtonGroup` filter (Joined / Discover), group `Card`s with stacked member avatars,
+  unread `Badge`s and a join toggle, and group pages with `PaneScaffold variant="supporting"` (posts
+  as the main pane, details as the supporting one, its own URL on phones). The section's primary
+  action is a `FabMenu` (New group, New event, Invite people in a modal `SideSheet`).
 - **Settings** (`/settings/`, from the accounts sheet or the modal rail): theme, palette and
   contrast for the whole app (matekit's `data-theme`, `data-palette`, `data-contrast` on `<html>`,
   restored before the first paint), message text size, notifications, storage and sign out.
@@ -77,7 +81,7 @@ app/
   messages/[id]/page.tsx     one static page per conversation
   settings/page.tsx          Settings (one centered column)
   articles/(feed)/           Articles feeds (tabs + filters); articles/[slug]/ one page per article
-  groups/                    "coming soon" destination, as in Reply
+  groups/                    Groups grid; groups/[id]/ (posts) and groups/[id]/about/ (details)
 components/
   AppShell.tsx               PaneScaffold + NavigationSuite + modal rail (client)
   inbox/                     list pane, selection, account sheet
@@ -87,6 +91,7 @@ components/
 lib/data.ts                  sample accounts and emails (fictional)
 lib/chats.ts                 sample conversations (fictional)
 lib/articles.ts              sample articles (fictional)
+lib/groups.ts                sample groups (fictional)
 lib/settings.ts              settings, storage and the pre-paint appearance script
 docs/
   matekit-findings.md        what this app found in matekit (Spanish)

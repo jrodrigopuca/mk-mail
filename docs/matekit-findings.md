@@ -35,6 +35,7 @@
 > | M28 atributo `hidden`, M29 error de RadioGroup | Planeados en matekit | mk-mail no los necesita hoy |
 > | 27–29 | Nuevos (0.2.0) | Abajo |
 > | 30–33 (Articles) | Nuevos (0.2.0) | Abajo; el 30 son los requisitos del Carousel |
+> | 34–38 (Groups) | Nuevos (0.2.0) | Abajo; el 36 fue un error de mk-mail, ya corregido |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -394,7 +395,64 @@ servidor sin JavaScript. Menor; anotado por si el Carousel suma timelines de des
 título pesa lo mismo que el resumen. Para tarjetas de contenido editorial convendría poder pedir el
 estilo del encabezado (Title Medium/Large) sin pasar a `CardHeader`. Se dejó el del kit.
 
+## Groups (0.2.0, 2026-11-30)
+
+Hallazgos al construir `/groups/` con `ButtonGroup`, `Card`, `Badge`, `Button` toggle, `PaneScaffold
+variant="supporting"`, `SideSheet`, `FabMenu`, `RadioGroup`, `Switch`, `RichTooltip`, `Menu` con
+`MenuSub` y un `Dialog` de alerta. Verificado en Chromium headless a 390, 840 y 1440, claro y oscuro.
+
+### 34. El final del contenido queda debajo del NavigationSuiteBarFab
+
+- **Qué:** los paneles quedan arriba de la barra, pero nada aparta el final de su contenido del FAB
+  de la barra: desplazado hasta el fondo, el botón "Join" de la última tarjeta seguía debajo del FAB.
+- **Evidencia (390×844, desplazado al final):** el botón termina en y=724 y llega a x=358; el FAB
+  empieza en y=708 desde x=318: se tapan. En el inbox pasaba lo mismo con la estrella del último correo.
+- **Rodeo:** "matekit finding" en `app/app.css`: relleno inferior con la variable pública
+  `--mk-navigation-suite-bottom-inset` **menos 64** (el alto de la barra, escrito a mano). Con eso, el
+  último botón termina en 676 (grupos) y 642 (inbox).
+- **Sugerencia:** una variable solo para el espacio del FAB (`--mk-navigation-suite-fab-inset`), o
+  que `PaneScaffold` agregue ese espacio al final de cada panel mientras hay un `NavigationSuiteBarFab`
+  (Compose lo deja a la app, pero acá el scaffold ya reserva la zona segura del final).
+
+### 35. FabMenu en el encabezado del rail: se abre hacia abajo y alineado al final
+
+Con el rail, la acción de Groups es un `FabMenu` en `NavigationSuiteHeader`. Al abrirlo, la columna
+aparece **debajo** del FAB (no entra arriba), encima del rail y del contenido, y los ítems quedan
+alineados al borde final (escalonados: "Invite people" sobresale a la izquierda de los otros dos), como
+si el FAB estuviera en la esquina inferior derecha. Captura `1440-fabmenu.png`. En la barra (390) se ve
+bien. Falta la guía (¿un `FabMenu` va en el rail?) o una alineación al inicio cuando el FAB está al
+inicio. Sin rodeo.
+
+### 36. DialogSupporting fuera de DialogContent: sin márgenes y sin aviso (error mío)
+
+En Settings y Groups puse `DialogSupporting` como hijo directo del `Dialog`: el texto quedó pegado al
+borde del diálogo (relleno 0). La doc dice que va dentro de `DialogContent`; lo corregí en los dos
+lugares. matekit avisa en desarrollo otros usos (`MK_*`) pero no este, que es fácil de cometer porque
+`DialogHeadline` sí va directo. Sugerencia: un aviso en desarrollo, o márgenes propios.
+
+### 37. Doc: cómo llegar al panel de apoyo en un teléfono
+
+Por debajo de 840 el scaffold muestra un solo panel (el `pane`). mk-mail le da al panel de apoyo su
+propia URL (`/groups/<id>/about/`), con un botón "Details" que se oculta desde 840 y un "atrás" en el
+apoyo; así cambia `pane` y el atrás del navegador funciona. ADR-0030 descarta el `SideSheet` standard
+como panel, pero la doc no muestra esta receta (Compose la resuelve con su navegador de paneles).
+
+### 38. Doc: Button toggle con texto que cambia
+
+"Join" → "Joined" es un `Button` toggle (`selected`) cuyo texto cambia. Para que el nombre contenga el
+texto visible (WCAG 2.5.3) y diga de qué grupo es, se agregó el nombre del grupo con `VisuallyHidden`
+dentro del botón. La doc del toggle no dice si el texto debe quedar fijo (lo que recomienda APG para
+`aria-pressed`) o puede cambiar.
+
 ## Lo que anduvo bien (para no perderlo)
+
+- **Groups (0.2.0):** un FAB por sección sale limpio: `NavigationSuiteHeader` y
+  `NavigationSuiteBarFab` aceptan cualquier contenido, así que Groups pone su `FabMenu` y el inbox su
+  `ExtendedFab` con un condicional por ruta, y los snackbars suben sobre cualquiera de los dos.
+  `PaneScaffold variant="supporting"` con dos paneles y `pane` desde la URL; `SideSheet` modal
+  ("Invite people") con `CheckboxGroup`; `ButtonGroup` conectado de selección única como filtro;
+  `RichTooltip` junto a un `RadioGroup`; `Menu` con `MenuSub` en una fila de miembro; `Dialog` de
+  alerta con `Button color="error"`. Sin errores de consola.
 
 - **Articles (0.2.0):** `TabNav` + `TabLink` con el `Link` de Next (una página estática por pestaña, con
   `current` desde la ruta); `ChipGroup selectionMode="multiple" layout="scroll"` con `FilterChip`
