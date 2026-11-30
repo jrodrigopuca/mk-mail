@@ -34,6 +34,7 @@
 > | 26 Playwright y Switch [M27] | **Resuelto en 0.2.0** | Las pruebas de mk-mail son scripts locales; ya no hace falta `force` |
 > | M28 atributo `hidden`, M29 error de RadioGroup | Planeados en matekit | mk-mail no los necesita hoy |
 > | 27–29 | Nuevos (0.2.0) | Abajo |
+> | 30–33 (Articles) | Nuevos (0.2.0) | Abajo; el 30 son los requisitos del Carousel |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -334,7 +335,73 @@ mismo lado) se alcanza con → desde Send, y Tab sale de la toolbar. Es lo que d
 parada por lado del campo), pero conviene que la doc del `SplitButton` dentro de una `Toolbar` lo diga.
 Verificado: Tab → Send, → → More send options, Mayús+Tab → campo, Mayús+Tab → Attach.
 
+## Articles (0.2.0, 2026-11-30)
+
+Hallazgos al construir `/articles/` con `TabNav`/`TabLink`, `FilterChip` en `ChipGroup`, `Card` con
+`CardMedia` y `CardPrimaryAction`, `Shape`, `TopAppBar size="md"` y `LinearProgressIndicator`.
+Verificado en Chromium headless a 390, 840 y 1440, claro y oscuro.
+
+### 30. No hay Carousel: requisitos para el ítem 29 del plan
+
+- **Qué:** la franja "Featured" pide un carrusel de Material 3. matekit 0.2.0 no tiene uno. La
+  aproximación de mk-mail (`components/articles/FeaturedStrip.tsx`, "matekit finding") es una fila
+  con `scroll-snap`, ítems de ancho fijo (`min(85%, 26rem)`), botones anterior/siguiente con `Tooltip`
+  que desplazan un ítem, y la semántica de APG (región `aria-roledescription="carousel"`, cada ítem un
+  grupo `aria-roledescription="slide"` con "n of N").
+- **Lo que falta y tendría que dar un Carousel de matekit:**
+  1. **Los cuatro tipos de Material 3:** multi-browse (un ítem grande, uno mediano y uno chico que
+     cambian de tamaño al desplazar), uncontained (ítems del mismo ancho que pasan el borde), hero (uno
+     grande y uno chico, centrado o al inicio) y full-screen (un ítem por pantalla, vertical en
+     teléfonos).
+  2. **Keylines**: el cambio de tamaño y de recorte de los ítems al desplazar (lo que hace
+     `HorizontalMultiBrowseCarousel` y `HorizontalUncontainedCarousel` de Compose), con el tamaño mínimo
+     del ítem chico (40–56 dp) y el máximo del grande; con CSS solo no se logra (hace falta
+     `animation-timeline: view()` o JavaScript por ítem), y no hay forma de expresarlo hoy.
+  3. **Ítem del carrusel** con el radio del kit (28), el recorte del contenido al encogerse, y el texto
+     que se oculta o se desvanece en los ítems chicos (el título solo en el grande).
+  4. **Teclado:** el carrusel como una sola parada de Tab, flechas entre ítems (APG "Carousel": o
+     botones anterior/siguiente), Inicio/Fin; el foco dentro de un ítem desplaza para mostrarlo entero.
+  5. **Lectores de pantalla:** `aria-roledescription="carousel"`/`"slide"`, "n of N" con textos
+     traducibles (`MatekitStrings`), y que los ítems fuera de vista no queden ocultos para el lector
+     (en multi-browse se ven, aunque recortados).
+  6. **Botones anterior/siguiente opcionales** que se deshabilitan en los extremos y respetan RTL (acá
+     se invierten las flechas con CSS y se mide `scrollLeft`).
+  7. **Arrastre con puntero** en escritorio (el mouse no desplaza una fila con `overflow` sin rueda
+     horizontal) y el desplazamiento con rueda/trackpad sin capturar el vertical.
+  8. **Reducción de movimiento:** sin animación de keylines con `prefers-reduced-motion`.
+  9. **Universal o cliente:** la fila y los ítems pueden salir del servidor; los keylines y los botones
+     necesitan JS. Una parte cliente aislada, como el `TopAppBar` (ADR-0024), encaja.
+- **Evidencia:** capturas `featured-390.png` y `featured-1440.png` (ítems iguales, sin keylines); a
+  1440 los tres ítems casi entran y el desplazamiento es de 24 px.
+
+### 31. TopAppBar: la altura colapsada no es una variable
+
+La barra de progreso de lectura va `sticky` justo debajo de la barra colapsada de un `TopAppBar
+size="md"`. Esa altura (64 px) no se expone, así que está escrita en `app/app.css` (`.reading-progress`;
+"matekit finding" en `ArticleReader.tsx`). Sugerencia: una variable pública
+(`--mk-top-app-bar-collapsed-height`, o la altura actual mientras colapsa) o un lugar para "contenido
+debajo de la barra" (como `ToolbarDock`, pero arriba).
+
+### 32. LinearProgressIndicator no puede seguir el desplazamiento con CSS
+
+El progreso de lectura se calcula en `onScroll` y se pasa como `value` (un render por evento). Con un
+modo `timeline` (una `animation-timeline: scroll()` sobre su relleno) sería CSS puro y saldría del
+servidor sin JavaScript. Menor; anotado por si el Carousel suma timelines de desplazamiento.
+
+### 33. El título de una tarjeta en `CardContent` es Body Large
+
+`CardHeadline` dentro de `CardContent` toma Body Large (el kit), así que en una grilla de artículos el
+título pesa lo mismo que el resumen. Para tarjetas de contenido editorial convendría poder pedir el
+estilo del encabezado (Title Medium/Large) sin pasar a `CardHeader`. Se dejó el del kit.
+
 ## Lo que anduvo bien (para no perderlo)
+
+- **Articles (0.2.0):** `TabNav` + `TabLink` con el `Link` de Next (una página estática por pestaña, con
+  `current` desde la ruta); `ChipGroup selectionMode="multiple" layout="scroll"` con `FilterChip`
+  (flechas y Espacio); `Card render={<article />}` con `CardMedia` y `CardPrimaryAction` (el
+  `IconButton` de guardar sigue siendo su propio control); `Shape` con las formas Expressive como arte
+  de tapa (colores del esquema, siguen tema, paleta y contraste); `TopAppBar size="md"` con el título
+  que se parte y colapsa. Sin errores de consola.
 
 - **Settings (0.1.1):** las paletas (`palettes/index.css`) y los tres niveles de contraste se aplican a
   toda la app con un atributo en `<html>`, también dentro de diálogos, menús y el snackbar (capa

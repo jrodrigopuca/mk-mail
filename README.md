@@ -23,6 +23,11 @@ watched from 320 to 1600 px wide and on real devices.
   `LoadingIndicator`, smart replies as `SuggestionChip`s, a per-message `Menu` with a submenu, and a
   docked `Toolbar` composer with a growing text field and a `SplitButton` (send, schedule, send
   silently). Enter sends with a physical keyboard; on touch keyboards Enter adds a line.
+- **Articles:** `TabNav` feeds (For you, Following, Saved: one static page each), topic
+  `FilterChip`s (client state: in a static export the query string only exists in the browser), a
+  "Featured" strip that approximates a carousel with scroll snapping, article `Card`s with abstract
+  cover art made of matekit's Expressive `Shape`s (no photos), and article pages with a medium
+  `TopAppBar`, reading progress and related articles.
 - **Settings** (`/settings/`, from the accounts sheet or the modal rail): theme, palette and
   contrast for the whole app (matekit's `data-theme`, `data-palette`, `data-contrast` on `<html>`,
   restored before the first paint), message text size, notifications, storage and sign out.
@@ -71,7 +76,8 @@ app/
   messages/layout.tsx        Direct Messages: conversation list + client chat store
   messages/[id]/page.tsx     one static page per conversation
   settings/page.tsx          Settings (one centered column)
-  articles/ groups/          "coming soon" destinations, as in Reply
+  articles/(feed)/           Articles feeds (tabs + filters); articles/[slug]/ one page per article
+  groups/                    "coming soon" destination, as in Reply
 components/
   AppShell.tsx               PaneScaffold + NavigationSuite + modal rail (client)
   inbox/                     list pane, selection, account sheet
@@ -80,6 +86,7 @@ components/
   messages/                  conversation list, conversation view, chat store
 lib/data.ts                  sample accounts and emails (fictional)
 lib/chats.ts                 sample conversations (fictional)
+lib/articles.ts              sample articles (fictional)
 lib/settings.ts              settings, storage and the pre-paint appearance script
 docs/
   matekit-findings.md        what this app found in matekit (Spanish)

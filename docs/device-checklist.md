@@ -135,3 +135,21 @@ tablet o apaisado). No está en la barra de navegación.
 - [ ] **FAB "Compose" sobre la barra:** al desplazar la lista se achica a ícono; un snackbar aparece
       por encima del FAB, no encima de la barra.
 - [ ] **"Undo" no sigue al usuario:** archivar un correo y cambiar de destino: el snackbar se va.
+
+## Articles (`/mk-mail/articles/`)
+
+- [ ] **Featured con el dedo:** la fila se desliza y encaja en cada ítem; no arrastra la página hacia
+      los costados; el gesto vertical sigue desplazando la página.
+- [ ] **Featured con TalkBack/VoiceOver:** se anuncia como carrusel y cada ítem como "slide, 1 of 3";
+      los botones anterior/siguiente se deshabilitan en los extremos.
+- [ ] **Pestañas:** For you / Following / Saved cambian de página (atrás vuelve a la anterior);
+      abrir `/mk-mail/articles/saved/` directo funciona.
+- [ ] **Filtros:** los chips se desplazan si no entran; marcar varios filtra; "Clear filters" aparece
+      cuando no hay resultados. Al cambiar de pestaña los filtros se mantienen.
+- [ ] **Guardar:** el marcador en una tarjeta o en el artículo lo agrega a Saved; recargar lo mantiene;
+      en una ventana privada funciona en la sesión.
+- [ ] **Artículo:** la barra superior grande colapsa al leer; la barra de progreso queda debajo y avanza;
+      el texto respeta Settings > Reading > Text size.
+- [ ] **Compartir:** en Android/iPhone abre la hoja de compartir del sistema; en escritorio copia el
+      enlace ("Link copied").
+- [ ] **Tapas:** las formas se ven bien en claro, oscuro, cada paleta y contraste alto.
