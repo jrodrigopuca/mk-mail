@@ -20,6 +20,7 @@ import {
   CircularProgressIndicator,
   Dialog,
   DialogActions,
+  DialogContent,
   DialogHeadline,
   DialogSupporting,
   Divider,
@@ -319,9 +320,11 @@ export function SettingsPane() {
 
       <Dialog alert open={signOutOpen} onClose={() => setSignOutOpen(false)}>
         <DialogHeadline>Sign out?</DialogHeadline>
-        <DialogSupporting>
+        <DialogContent>
+          <DialogSupporting>
           Drafts saved on this device are removed. Your mail stays on the server. (This demo does not really sign out.)
         </DialogSupporting>
+        </DialogContent>
         <DialogActions>
           <Button variant="text" onClick={() => setSignOutOpen(false)}>
             Cancel
