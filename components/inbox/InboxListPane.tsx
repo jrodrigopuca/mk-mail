@@ -27,11 +27,19 @@ import {
 
 import { Avatar } from '@/components/Avatar'
 import { useCompose } from '@/components/compose/ComposeProvider'
-import { currentAccount, emailHref, fullName, type Email } from '@/lib/data'
+import { currentAccount, emailHref, fullName, participants, type Email, type MailboxType } from '@/lib/data'
 
 import { AccountSheet } from './AccountSheet'
 import { SelectAvatar } from './SelectAvatar'
 import { StarToggle } from '../StarToggle'
+
+const MAILBOX_LABEL: Record<MailboxType, string> = {
+  inbox: 'Inbox',
+  drafts: 'Draft',
+  sent: 'Sent',
+  spam: 'Spam',
+  trash: 'Trash',
+}
 
 /**
  * Reply's ReplyEmailList: the docked search bar and the list of emails, plus the extended FAB that
@@ -51,10 +59,15 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
   // The open email: the one in the URL; on "/" (two panes) Reply opens the first one.
   const openId = pathname?.startsWith('/inbox/') ? Number(pathname.split('/')[2]) : emails[0]?.id
 
-  // Reply's search: subject or sender name starting with the text, ignoring case.
+  // Reply's search: subject or a person's name starting with the text, ignoring case (Reply looks
+  // at the sender; a thread has several, so any participant).
   const q = query.trim().toLowerCase()
   const results = q
-    ? emails.filter((e) => e.subject.toLowerCase().startsWith(q) || fullName(e.sender).toLowerCase().startsWith(q))
+    ? emails.filter(
+        (e) =>
+          e.subject.toLowerCase().startsWith(q) ||
+          participants(e).some((p) => fullName(p).toLowerCase().startsWith(q) || p.lastName.toLowerCase().startsWith(q)),
+      )
     : []
 
   const toggle = (id: number) =>
@@ -106,7 +119,7 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
                   <Avatar account={email.sender} />
                 </ListItemLeading>
                 <ListItemHeadline>{email.subject}</ListItemHeadline>
-                <ListItemSupporting>{fullName(email.sender)}</ListItemSupporting>
+                <ListItemSupporting>{participants(email).map(fullName).join(', ')}</ListItemSupporting>
               </SearchSuggestion>
             ))}
           </SearchView>
@@ -128,7 +141,9 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
                 <SelectAvatar account={email.sender} selected={isSelected} onToggle={() => toggle(email.id)} />
               </ListItemLeading>
               <ListItemOverline>
-                {email.sender.firstName} · {email.createdAt}
+                {email.sender.isCurrentAccount ? 'Me' : email.sender.firstName}
+                {email.threads.length > 1 && ` (${email.threads.length})`} · {email.createdAt}
+                {email.mailbox !== 'inbox' && ` · ${MAILBOX_LABEL[email.mailbox]}`}
               </ListItemOverline>
               <ListItemHeadline>
                 <ListItemAction current={email.id === openId} render={<Link href={emailHref(email.id)} />}>
@@ -137,7 +152,7 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
               </ListItemHeadline>
               {email.body && <ListItemSupporting className="email-preview">{email.body}</ListItemSupporting>}
               <ListItemTrailing>
-                <StarToggle initial={!!email.isStarred} subject={email.subject} />
+                <StarToggle initial={!!email.isStarred} label={`Star "${email.subject}"`} />
               </ListItemTrailing>
             </ListItem>
           )

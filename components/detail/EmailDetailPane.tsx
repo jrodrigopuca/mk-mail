@@ -18,7 +18,7 @@ import {
 
 import { Avatar } from '@/components/Avatar'
 import { StarToggle } from '@/components/StarToggle'
-import { fullName, type Email } from '@/lib/data'
+import { fullName, participants, type Account, type Email, type Message } from '@/lib/data'
 
 import { EmailActionsMenu } from './EmailActionsMenu'
 import { ReplyButtons } from './ReplyButtons'
@@ -29,6 +29,7 @@ import { ReplyButtons } from './ReplyButtons'
  */
 export function EmailDetailPane({ email }: { email: Email }) {
   const count = email.threads.length
+  const everyone = participants(email)
   return (
     <Pane name="detail" render={<main aria-labelledby="email-title" />}>
       <TopAppBar>
@@ -52,7 +53,7 @@ export function EmailDetailPane({ email }: { email: Email }) {
       <ol className="thread" aria-label="Messages">
         {email.threads.map((message) => (
           <li key={message.id}>
-            <ThreadItem email={message} />
+            <ThreadItem message={message} subject={email.subject} everyone={everyone} />
           </li>
         ))}
       </ol>
@@ -60,32 +61,35 @@ export function EmailDetailPane({ email }: { email: Email }) {
   )
 }
 
-/** Reply's ReplyEmailThreadItem, with matekit's Card parts. */
-function ThreadItem({ email }: { email: Email }) {
+/** Reply's ReplyEmailThreadItem, with matekit's Card parts: one message of the thread. */
+function ThreadItem({ message, subject, everyone }: { message: Message; subject: string; everyone: Account[] }) {
+  const to = message.recipients.map((r) => (r.isCurrentAccount ? 'me' : r.firstName)).join(', ')
+  // Reply answers the sender; when the sender is the signed-in user, the people it was sent to.
+  const replyTo = message.sender.isCurrentAccount ? message.recipients : [message.sender]
   return (
     <Card variant="filled" adaptive={false} className="thread-item">
       <CardHeader>
-        <Avatar account={email.sender} />
-        <CardHeadline>{fullName(email.sender)}</CardHeadline>
-        <CardSubhead>{email.createdAt}</CardSubhead>
-        <StarToggle initial={!!email.isStarred} subject={email.subject} />
+        <Avatar account={message.sender} />
+        <CardHeadline>{message.sender.isCurrentAccount ? `${fullName(message.sender)} (me)` : fullName(message.sender)}</CardHeadline>
+        <CardSubhead>{message.createdAt}</CardSubhead>
+        <StarToggle initial={false} label={`Star message from ${fullName(message.sender)}`} />
       </CardHeader>
       <CardContent>
-        <p className="thread-item-subject">{email.subject}</p>
-        {email.body ? (
+        <p className="thread-item-to">to {to}</p>
+        {message.body ? (
           <div className="thread-item-body">
-            {email.body.split('\n\n').map((paragraph, i) => (
+            {message.body.split('\n\n').map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
           </div>
         ) : (
           <p className="thread-item-empty">This message has no text.</p>
         )}
-        {email.attachments.length > 0 && (
+        {message.attachments.length > 0 && (
           // Plain items, not chips: an AssistChip is always a button or a link, and there is
           // nothing to open in this demo (matekit finding: no static chip).
           <ul className="attachments" aria-label="Attachments">
-            {email.attachments.map((a) => (
+            {message.attachments.map((a) => (
               <li key={a.name} className="attachment">
                 {a.name} <span className="attachment-size">{a.size}</span>
               </li>
@@ -94,9 +98,9 @@ function ThreadItem({ email }: { email: Email }) {
         )}
         <CardActions>
           <ReplyButtons
-            subject={email.subject}
-            senderEmail={email.sender.email}
-            allEmails={[email.sender, ...email.recipients].map((r) => r.email)}
+            subject={subject}
+            replyTo={replyTo.map((a) => a.email)}
+            replyAll={everyone.map((a) => a.email)}
           />
         </CardActions>
       </CardContent>

@@ -9,7 +9,8 @@ interface AvatarProps {
 }
 
 /**
- * A round avatar: the account's SVG from `public/avatars/` over its initials. Decorative: the name
+ * A round avatar: the account's SVG from `public/avatars/` over its initials (only the initials for
+ * an account with no avatar, such as an unknown sender). Decorative: the name
  * is always written next to it, or given to the button that contains it.
  *
  * The initials sit underneath, so a missing file still shows something, without JavaScript (this
@@ -23,7 +24,9 @@ export function Avatar({ account, size = 40 }: AvatarProps) {
   return (
     <span className="avatar" style={{ inlineSize: size, blockSize: size }} aria-hidden="true">
       <span className="avatar-initials">{initials(account)}</span>
-      <img src={`${BASE_PATH}/avatars/avatar-${account.avatar}.svg`} alt="" width={size} height={size} decoding="async" />
+      {account.avatar && (
+        <img src={`${BASE_PATH}/avatars/avatar-${account.avatar}.svg`} alt="" width={size} height={size} decoding="async" />
+      )}
     </span>
   )
 }

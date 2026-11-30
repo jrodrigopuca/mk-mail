@@ -136,8 +136,9 @@ cancelarlo con `signal` al navegar. No se cambió.
 
 - La selección por pulsación larga no se portó: sin equivalente de teclado y choca con el menú
   contextual del navegador. Se selecciona tocando el avatar, como Reply también permite.
-- Reply mezcla el hilo al azar (`shuffled()`); acá es una rotación determinista para que el HTML del
-  build coincida con el de la hidratación.
+- Reply arma cada hilo con correos ajenos mezclados al azar (`shuffled()`); acá cada hilo es una
+  conversación propia, ordenada por tiempo y determinista (el HTML del build coincide con el de la
+  hidratación).
 - Los TODO de Reply (estrella, responder, componer, más opciones) están implementados con estado
   local, snackbars y el diálogo de redacción.
 - Next.js agregó `esModuleInterop: true` al `tsconfig.json` en el primer build (requisito de Next).
