@@ -2,7 +2,7 @@
 
 > **Estado (0.1.1, 2026-11-30):** los hallazgos 1, 2 y 12 y el M13 (abajo) están **resueltos** en
 > `@matekit/react@0.1.1`; mk-mail ya usa esa versión, sin el rodeo del 2 y con la receta nueva del 12.
-> Los demás siguen abiertos.
+> Los demás siguen abiertos. Los 14 a 19 (Direct Messages) y 20 a 26 (Settings) son de la 0.1.1.
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -206,7 +206,80 @@ No es de un componente, pero la librería no dice nada sobre listas que crecen (
 decidió `role="log"` con `aria-live="off"` y una región `role="status"` aparte que anuncia **solo** los
 mensajes de otros (los propios no se leen dos veces). Podría ser una receta en la doc.
 
+## Settings (0.1.1, 2026-11-30)
+
+Hallazgos al construir `/settings/` con `RadioGroup`, `Select`, `ButtonGroup`, `Slider`, `Switch`,
+`Checkbox`, `TimeInput`, `LinearProgressIndicator`, `CircularProgressIndicator`, `Card`, `Divider` y
+un `Dialog` de alerta, más el tema, la paleta y el contraste de matekit aplicados a toda la app.
+Verificado en Chromium headless a 390, 840 y 1440, claro y oscuro, con la paleta naranja y verde y
+contraste alto.
+
+### 20. No hay receta para aplicar el tema guardado antes de pintar (SSR / export estático)
+
+- **Qué:** matekit decide el tema con atributos en `<html>`, pero no dice cómo restaurar uno guardado
+  sin parpadeo cuando el HTML viene del servidor. El propio sitio de docs lo aplica en un `useEffect`
+  (`playground/site/appearance.ts`): en una app con SSR eso pinta primero el tema del sistema y
+  después cambia.
+- **Lo que hizo mk-mail:** un `<script>` en el `<head>` del layout raíz que lee `localStorage` y pone
+  `data-theme`, `data-palette`, `data-contrast` (y la escala de texto) antes de que se lea el `<body>`,
+  y `suppressHydrationWarning` en `<html>` (solo silencia los atributos de ese elemento). El
+  formulario lee lo guardado con `useSyncExternalStore` (el snapshot del servidor son los valores por
+  defecto), sin aviso de hidratación. `lib/settings.ts` (`APPEARANCE_SCRIPT`) y `app/layout.tsx`.
+- **Evidencia:** con oscuro + verde guardados, en `DOMContentLoaded` (antes de hidratar)
+  `data-theme=dark data-palette=green` y el fondo del `<body>` ya es `rgb(17, 20, 14)`; consola sin
+  avisos ni errores.
+- **Sugerencia:** una sección en la guía de temas con este script (o un helper exportado que devuelva
+  el texto del script) y la nota de `suppressHydrationWarning`.
+
+### 21. ButtonGroup conectado: en contraste alto lo elegido apenas se distingue
+
+- **Qué:** con `data-contrast="high"` el ítem elegido y los otros tienen casi el mismo color y el mismo
+  texto blanco.
+- **Evidencia (colores calculados, paleta naranja, claro):** estándar: elegido `rgb(118, 88, 71)` contra
+  `rgb(255, 219, 200)` (se distingue bien). Alto: elegido `rgb(62, 39, 24)` contra `rgb(94, 67, 51)`,
+  los dos con texto `rgb(255, 255, 255)`: una diferencia de alrededor de 1,4:1 entre estados. Captura
+  `contrast-high.png`.
+- **Rodeo:** ninguno. Es justo el modo para quien necesita más contraste.
+
+### 22. Button sin color destructivo ni variables públicas de color
+
+"Sign out" (en la tarjeta y en el diálogo) pide el color de error. `Button` no tiene `color` y sus
+únicas variables públicas son las de toggle (`--mk-button-selected-*`, `--mk-button-unselected-*`).
+Rodeo: "matekit finding" en `app/app.css` (`.mk-button.danger-button` pisa las privadas `--_content` y
+`--_outline`).
+
+### 23. Slider sin etiqueta visible
+
+`TextField`, `Select` y `TimeInput` tienen una parte de etiqueta; `Slider` solo tiene `label` como
+nombre accesible, que no se ve. En un formulario de ajustes hace falta verlo. Rodeo: un `<span>`
+visible con `aria-labelledby` ("matekit finding" en `components/settings/SettingsPane.tsx`).
+
+### 24. No hay grupo de casillas con etiqueta y texto de ayuda/error
+
+`RadioGroup` tiene `RadioGroupLabel`; para varias `Checkbox` ("Accounts that notify") no hay
+equivalente con supporting/error. Se usó `<fieldset>`/`<legend>` nativos con un texto de ayuda que pasa
+a error (y `error` en cada casilla). "matekit finding" en `SettingsPane.tsx`.
+
+### 25. TimeInput solo tiene el formato grande
+
+Dos `TimeInput` (desde/hasta) ocupan unos 330 px de alto en un teléfono: es el campo grande del time
+picker de Material. Para una fila de ajustes falta una forma compacta (o la receta de un ítem de lista
+que abre el `TimePickerDialog`). Se dejó así.
+
+### 26. Pruebas: Playwright no puede hacer click en el input de un Switch
+
+`getByRole('switch').click()` se queda en "scrolling into view if needed" hasta el timeout: el
+`<input>` tiene `opacity: 0` debajo del `<label>`, que es lo que recibe el click (`elementFromPoint`
+da `LABEL.mk-switch`). Con el mouse real anda (verificado con `page.mouse.click`). Afecta a quien pruebe
+su app con Playwright (matekit también lo usa); `click({ force: true })` lo resuelve. Quizás documentarlo.
+
 ## Lo que anduvo bien (para no perderlo)
+
+- **Settings (0.1.1):** las paletas (`palettes/index.css`) y los tres niveles de contraste se aplican a
+  toda la app con un atributo en `<html>`, también dentro de diálogos, menús y el snackbar (capa
+  superior); `RadioGroup` con `RadioGroupLabel` (un `fieldset` con `legend`); `Select` con supporting;
+  `Switch` envolviendo las partes de `ListItem`; `Checkbox` con `error`; `LinearProgressIndicator`
+  determinado; `CircularProgressIndicator`; `Dialog alert` (`alertdialog`). Sin errores de consola.
 
 - **Direct Messages (0.1.1):** `Badge` suelto en el contenido final de un ítem de lista (fluye sin
   ajustes); `Tooltip` dentro de `MenuTrigger` (como dice la doc); `MenuSub` ("Forward to ›") con
