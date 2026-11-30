@@ -29,6 +29,8 @@ import {
 import { ComposeProvider, useCompose } from './compose/ComposeProvider'
 import { ComposeFabState, useComposeFab } from './inbox/ComposeFabState'
 import { DESTINATIONS } from './destinations'
+import { GroupsFabMenu } from './groups/GroupsFabMenu'
+import { InviteSheet } from './groups/InviteSheet'
 import { RouteSignal } from './RouteSignal'
 
 /**
@@ -57,25 +59,31 @@ function Frame({ children }: { children: ReactNode }) {
   const pathname = normalize(usePathname())
   const { openCompose } = useCompose()
   const [railOpen, setRailOpen] = useState(false)
+  const [inviteOpen, setInviteOpen] = useState(false)
 
   // Inbox and Direct Messages are list-detail; "/inbox/<id>/" and "/messages/<id>/" look at the detail.
   const listDetail = DESTINATIONS[0]!.matches(pathname) || pathname.startsWith('/messages')
   const pane = /^\/(inbox|messages)\/[^/]+/.test(pathname) ? 'detail' : 'list'
+  // A group page is "supporting": posts (main) and details (supporting, "/groups/<id>/about/").
+  const groupPane = /^\/groups\/[^/]+\/about$/.test(pathname) ? 'supporting' : 'main'
 
   return (
     <>
       {listDetail ? (
         <PaneScaffold pane={pane}>
-          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} />
+          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} />
           {children}
         </PaneScaffold>
       ) : (
-        // The "coming soon" destinations have a single pane, which fills the width (matekit 0.1.1).
-        <PaneScaffold variant="supporting" pane="main">
-          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} />
+        // Single-pane screens (Articles, Settings, the groups grid) fill the width (matekit 0.1.1); a
+        // group page adds the supporting pane.
+        <PaneScaffold variant="supporting" pane={groupPane}>
+          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} />
           {children}
         </PaneScaffold>
       )}
+
+      <InviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
 
       {/* Reply's modal navigation drawer, opened from the rail's menu button. matekit has no
           drawer; its equivalent is the modal (expanded) rail, like Compose's ModalWideNavigationRail. */}
@@ -119,11 +127,15 @@ interface NavigationProps {
   pathname: string
   onMenu: () => void
   onCompose: () => void
+  onInvite: () => void
 }
 
-function Navigation({ pathname, onMenu, onCompose }: NavigationProps) {
+function Navigation({ pathname, onMenu, onCompose, onInvite }: NavigationProps) {
   const { atTop } = useComposeFab()
   const inInbox = DESTINATIONS[0]!.matches(pathname)
+  // Each section has its primary action: Compose in mail, the FAB menu in Groups (rail header and
+  // bar FAB alike); the other sections have none in the bar.
+  const inGroups = pathname.startsWith('/groups')
   // In a conversation on a phone the bar goes away (Google Messages does the same): with the
   // on-screen keyboard open it would leave almost no room for the messages. The rail stays in
   // wider windows (matekit 0.2.0, compactLayout="none").
@@ -135,10 +147,19 @@ function Navigation({ pathname, onMenu, onCompose }: NavigationProps) {
         <IconButton label="Open navigation" aria-haspopup="dialog" size="md" shape="square" onClick={onMenu}>
           <MenuIcon />
         </IconButton>
-        <Fab label="Compose" color="tertiary-container" onClick={onCompose}>
-          <EditIcon />
-        </Fab>
+        {inGroups ? (
+          <GroupsFabMenu onInvite={onInvite} />
+        ) : (
+          <Fab label="Compose" color="tertiary-container" onClick={onCompose}>
+            <EditIcon />
+          </Fab>
+        )}
       </NavigationSuiteHeader>
+      {inGroups && (
+        <NavigationSuiteBarFab>
+          <GroupsFabMenu onInvite={onInvite} />
+        </NavigationSuiteBarFab>
+      )}
       {/* Reply's extended FAB, only in the inbox and only with the bar; it collapses once the list
           scrolls. matekit places it above the bar and raises snackbars above both. */}
       {inInbox && (

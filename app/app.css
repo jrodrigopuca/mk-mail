@@ -753,3 +753,99 @@ body {
   margin-inline: auto;
   padding: 0 var(--md-sys-space-200) var(--md-sys-space-500);
 }
+
+/* --- Groups --- */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-space-200);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-500);
+}
+
+.groups-switch {
+  align-self: flex-start;
+}
+
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--md-sys-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-grid > li {
+  display: grid;
+}
+
+.group-card {
+  --mk-card-content-gap: var(--md-sys-space-100);
+}
+
+.group-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.member-stack {
+  display: inline-flex;
+  padding-inline-start: 8px;
+}
+
+.member-stack > * {
+  margin-inline-start: -8px;
+  box-shadow: 0 0 0 2px var(--md-sys-color-surface-container-highest);
+}
+
+.member-more {
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium-weight) var(--md-sys-typescale-label-medium-size) / 1 var(--md-sys-typescale-label-medium-font);
+}
+
+/* The Details button is only needed while the scaffold shows one pane. */
+@container mk-pane-scaffold (width >= 52.5rem) {
+  .details-button {
+    display: none;
+  }
+}
+
+.group-section-title {
+  padding-inline: var(--md-sys-space-200);
+}
+
+.group-posts {
+  padding: 0 var(--md-sys-space-200) var(--md-sys-space-300);
+  box-sizing: border-box;
+}
+
+.group-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-space-300);
+  padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-500);
+}
+
+.radio-with-help {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--md-sys-space-100);
+}
+
+/* matekit finding (34): the panes sit above the bar but nothing keeps the end of their content
+   clear of the NavigationSuiteBarFab, so the last card's button stayed under the FAB. The suite's
+   --mk-navigation-suite-bottom-inset counts the bar (64) plus the FAB and its gap; minus the bar is
+   the FAB's clearance (0 as a rail). */
+.groups,
+.email-list {
+  padding-block-end: max(var(--md-sys-space-300), calc(var(--mk-navigation-suite-bottom-inset, 0px) - 64px + var(--md-sys-space-200)));
+}
