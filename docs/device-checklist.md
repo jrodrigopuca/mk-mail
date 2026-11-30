@@ -82,8 +82,8 @@ ventana (y `100dvh`), así el composer queda arriba del teclado. Safari lo ignor
 - [ ] **Enter en el teclado en pantalla:** agrega una línea (no envía); se envía con el botón Send.
       Con teclado físico (tablet, Chromebook): Enter envía y Mayús+Enter agrega línea.
 - [ ] **El campo crece** hasta 5 líneas y después hace scroll adentro.
-- [ ] **Zona segura de abajo (iPhone):** el composer no tiene un hueco de más entre su borde y la
-      barra de navegación (hallazgo 16).
+- [ ] **Zona segura de abajo (iPhone):** sin la barra, el composer respeta el indicador de inicio y no
+      deja un hueco doble (hallazgo 16, resuelto en 0.2.0).
 - [ ] **Abrir una conversación:** arranca al final (último mensaje visible).
 - [ ] **"Escribiendo…":** en Ilan Okafor aparece el indicador y a los 4 s llega "Found it!…". Si antes
       se desplazó hacia arriba, no salta: aparece "New messages" y al tocarlo baja.
@@ -94,7 +94,9 @@ ventana (y `100dvh`), así el composer queda arriba del teclado. Safari lo ignor
       el dedo; Delete borra y Undo lo devuelve.
 - [ ] **Send ▾:** "Schedule send…" abre la rueda del time picker; "Send without notification" envía.
 - [ ] **Tooltips:** una pulsación larga en Adjuntar o en ⋮ muestra el nombre.
-- [ ] **Barra de navegación** abajo dentro de la conversación: anotar si molesta (hallazgo 15).
+- [ ] **Sin barra de navegación** dentro de una conversación en el teléfono (0.2.0, `compactLayout="none"`):
+      se sale con la flecha de atrás; en la lista de conversaciones la barra vuelve. En tablet el rail
+      sigue.
 - [ ] **Badge** de no leídos en la lista: desaparece al abrir la conversación.
 - [ ] **Apaisado:** el composer y el teclado juntos dejan ver algún mensaje.
 
@@ -115,10 +117,21 @@ tablet o apaisado). No está en la barra de navegación.
       porcentaje); el texto de los correos y de los mensajes del chat cambia.
 - [ ] **Switches:** tocar la fila entera alterna el switch; "mentions only" se deshabilita sin
       Direct messages.
-- [ ] **Do not disturb:** los campos de hora con el teclado numérico del teléfono; con la misma hora en
-      los dos aparece el error.
+- [ ] **Do not disturb:** las filas "From" y "Until" abren la rueda del time picker (0.2.0: receta
+      "Compact rows"); con la misma hora en las dos aparece el error en "Until".
 - [ ] **Cuentas:** desmarcar todas muestra el error; el lector de pantalla lee la leyenda del grupo.
 - [ ] **Select de paleta:** se abre y se elige con el dedo; con TalkBack se anuncia como lista.
 - [ ] **Clear cache:** se ve el indicador circular y después el snackbar; la barra de almacenamiento baja.
 - [ ] **Sign out:** abre la alerta; atrás/Escape la cierra sin hacer nada.
 - [ ] **Ventana privada:** los ajustes funcionan en la sesión y no rompen nada si no se pueden guardar.
+
+## Cambios de 0.2.0 para mirar
+
+- [ ] **Barra de navegación solo con íconos** (como Reply): ¿se entiende qué es cada destino? Con
+      TalkBack/VoiceOver cada uno se anuncia con su nombre.
+- [ ] **Selección en el inbox:** tocar el avatar lo marca (círculo con ✓) sin abrir el correo; tocar el
+      resto de la fila lo abre. Con dos paneles, anotar si se distingue el correo abierto de los
+      elegidos (hallazgo 28).
+- [ ] **FAB "Compose" sobre la barra:** al desplazar la lista se achica a ícono; un snackbar aparece
+      por encima del FAB, no encima de la barra.
+- [ ] **"Undo" no sigue al usuario:** archivar un correo y cambiar de destino: el snackbar se va.

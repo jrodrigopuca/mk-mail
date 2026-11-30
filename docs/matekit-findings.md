@@ -1,8 +1,39 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0)
 
-> **Estado (0.1.1, 2026-11-30):** los hallazgos 1, 2 y 12 y el M13 (abajo) están **resueltos** en
-> `@matekit/react@0.1.1`; mk-mail ya usa esa versión, sin el rodeo del 2 y con la receta nueva del 12.
-> Los demás siguen abiertos. Los 14 a 19 (Direct Messages) y 20 a 26 (Settings) son de la 0.1.1.
+> **Estado con 0.2.0 (2026-11-30).** mk-mail usa `@matekit/react@0.2.0`. Los números entre
+> corchetes son los del plan de matekit (M…).
+>
+> | Hallazgo | Estado | Cómo se verificó / qué quedó |
+> |---|---|---|
+> | 1 Search, orden de foco [M1] | Resuelto en 0.1.1 | Tab: Search emails antes que Accounts |
+> | 2 PaneScaffold, un panel [M2] | Resuelto en 0.1.1 | `/groups/` a todo el ancho |
+> | 3 List, multiselección [M4] | **Resuelto en 0.2.0** | `ListItemCheckbox` en el avatar; sin `SelectAvatar` ni variables privadas. Ver 27 y 28 |
+> | 4 Sin drawer | Rechazado por diseño (ADR-0029) | Rail modal desde el menú |
+> | 5 Etiquetas de la suite [M5] | **Resuelto en 0.2.0** | `labels="hidden"`, solo íconos como Reply; los nombres siguen siendo los accesibles |
+> | 6 Media query de la barra [M6] | **Resuelto en 0.2.0** | `NavigationSuiteBarFab` reemplaza el slot sticky y su media query |
+> | 7 Íconos de correo [M7] | **Resuelto en 0.2.0** | `InboxIcon`, `ArticleIcon`, `ChatBubbleIcon`, `GroupIcon` con `filled` en el destino actual; se borró `components/icons.tsx` |
+> | 8 Chip estático [M8] | Rechazado (receta "Attachments") | Los adjuntos quedan como texto (la receta: valor de solo lectura = texto o lista) |
+> | 9 Card `render` [M9] | **Resuelto en 0.2.0** | Cada mensaje del hilo es un `<article>` nombrado por su `CardHeadline` |
+> | 10 Visually hidden [M10] | **Resuelto en 0.2.0** | `VisuallyHidden` en el h1 del inbox, "coming soon" y el chat; se borró `.visually-hidden` |
+> | 11 Tamaño del avatar [M11] | **Resuelto en 0.2.0** | `--mk-list-item-avatar-size: 32px` en las sugerencias de búsqueda |
+> | 12 Landmarks [M3] | Resuelto en 0.1.1 | Un solo `main` visible |
+> | M13 Search apaisado | Resuelto en 0.1.1 | `<dialog>` modal a 844×390 |
+> | 13 Snackbar cruza la navegación [M12] | **Resuelto en 0.2.0 (receta)** | `signal` por visita a la ruta (`components/RouteSignal.tsx`): "Undo" se va al salir de la pantalla (verificado: archivar → Groups, borrar mensaje → volver) |
+> | 14 Toolbar y Tab [M15] | **Resuelto en 0.2.0** | Desde el campo, Tab llega a Send; "More send options" con → desde Send. Ver 29 |
+> | 15 Ocultar la suite [M16] | **Resuelto en 0.2.0** | `compactLayout="none"` en una conversación: a 390×500 la barra no está (`--mk-navigation-suite-layout: none`); en `/messages/` sí |
+> | 16 ToolbarDock y zona segura [M17] | **Resuelto en 0.2.0** | `ToolbarDock` reemplaza `div.composer-dock`; la zona segura doble no se puede ver en escritorio (checklist) |
+> | 17 Textarea que crece [M18] | **Resuelto en 0.2.0** | `maxRows={5}`: con 7 líneas el campo mide 152 px (5 × 24 + relleno) y hace scroll; se borró el `useLayoutEffect` |
+> | 18 Tamaño del LoadingIndicator [M19] | **Resuelto en 0.2.0** | `size={32}` en "escribiendo…" |
+> | 19 Receta de log [M20] | Resuelto (doc de 0.2.0, pantalla Chat) | Igual a lo que hace mk-mail |
+> | 20 Tema antes de pintar [M22] | Resuelto (receta de 0.2.0) | El script de mk-mail es el de la receta (misma forma, más la escala de texto) |
+> | 21 Contraste alto del ButtonGroup [M21] | **Resuelto en 0.2.0** | Alto, naranja: elegido `rgb(62,39,24)`/blanco contra `rgb(211,195,188)`/negro |
+> | 22 Button de error [M23] | **Resuelto en 0.2.0** | `color="error"` en Sign out; se borró `.danger-button` |
+> | 23 SliderLabel [M24] | **Resuelto en 0.2.0** | `SliderLabel` reemplaza el span + `aria-labelledby` |
+> | 24 Grupo de casillas [M25] | **Resuelto en 0.2.0** | `CheckboxGroup` + `CheckboxGroupLabel` + `CheckboxGroupSupporting`; se fue el `aria-invalid` inválido en el fieldset |
+> | 25 TimeInput compacto [M26] | Rechazado (receta "Compact rows") | Las horas de "Do not disturb" son ahora filas de lista que abren el time picker |
+> | 26 Playwright y Switch [M27] | **Resuelto en 0.2.0** | Las pruebas de mk-mail son scripts locales; ya no hace falta `force` |
+> | M28 atributo `hidden`, M29 error de RadioGroup | Planeados en matekit | mk-mail no los necesita hoy |
+> | 27–29 | Nuevos (0.2.0) | Abajo |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -45,7 +76,7 @@ oscuro. **No** probado en Safari/WebKit, Firefox, táctil real ni lectores de pa
   `AppShell.tsx`). Verificado en `/groups/`: el panel mide 728 px en una ventana de 840 y 1328 en una de
   1440 (todo el ancho menos el rail de 96 y los márgenes), sin columna vacía.
 
-### 3. List: no hay estado "seleccionado" público para multiselección
+### 3. List: no hay estado "seleccionado" público para multiselección — RESUELTO en 0.2.0
 
 - **Qué:** un `ListItem` se ve seleccionado solo con `ListItemAction current` o con un
   `Checkbox`/`RadioButton` marcado adentro. Reply selecciona correos tocando el avatar (y los pinta
@@ -58,20 +89,20 @@ oscuro. **No** probado en Safari/WebKit, Firefox, táctil real ni lectores de pa
 
 ## Faltantes y API
 
-### 4. No hay navigation drawer (ni rail expandido permanente)
+### 4. No hay navigation drawer (ni rail expandido permanente) — RECHAZADO por diseño
 
 Reply usa un drawer permanente desde 1200 px y un drawer modal desde el rail. matekit decidió no
 tenerlo (ADR-0029): `NavigationSuite` nunca se expande y el equivalente es `ModalNavigationRail`.
 Se usó eso; a 1440 la app muestra rail colapsado + dos paneles en lugar del drawer de Reply.
 Diferencia con Compose, no error.
 
-### 5. NavigationSuite no permite ocultar las etiquetas
+### 5. NavigationSuite no permite ocultar las etiquetas — RESUELTO en 0.2.0
 
 Reply muestra solo íconos en la barra y el rail. `NavigationRail` tiene `collapsedLabels="hidden"`,
 pero `NavigationSuite` no lo expone. Con la etiqueta "Direct Messages" se ve truncada con elipsis en
 la barra (390, 320) y en el rail ("Direct Mess…"). Se dejó así.
 
-### 6. Saber si la suite es barra o rail exige repetir el media query
+### 6. Saber si la suite es barra o rail exige repetir el media query — RESUELTO en 0.2.0
 
 El `ExtendedFab` de Reply solo aparece con la barra. matekit no expone en qué forma está la suite
 (`data-layout` queda en `auto`), así que la app repite `(width >= 37.5rem) and (height >= 30rem)` en
@@ -85,29 +116,29 @@ ofrece `--mk-snackbar-offset` (público, bien), pero la app tiene que repetir el
 para darle 64 px (`app/app.css`). Además el snackbar queda encima del `ExtendedFab` del inbox en el
 teléfono (Compose sube el FAB por encima del snackbar); no hay coordinación entre los dos y se dejó así.
 
-### 7. Íconos: faltan los de una app de correo
+### 7. Íconos: faltan los de una app de correo — RESUELTO en 0.2.0
 
 El set (36) no tiene inbox, article, chat, group, send, schedule, attach. Se usaron los paths de
 Material Symbols dentro de `Icon` (funciona bien, `components/icons.tsx`), pero esos íconos propios no
 pueden tener `filled` para el destino actual. Esperable por ADR-0006; anotado porque Reply es el caso
 de muestra.
 
-### 8. Sin chip estático
+### 8. Sin chip estático — RECHAZADO (receta "Attachments")
 
 `AssistChip` siempre es botón o enlace. Los adjuntos (sin acción en la demo) quedaron como `<li>` con
 CSS propio; un chip sin acción habría sido un botón muerto.
 
-### 9. Card no acepta `render`
+### 9. Card no acepta `render` — RESUELTO en 0.2.0
 
 No se puede pedir `<article>` para cada mensaje del hilo. Se usó `Card` (div) con `CardHeadline` (h3),
 que alcanza para navegar por encabezados. Menor.
 
-### 10. No hay utilidad "visually hidden"
+### 10. No hay utilidad "visually hidden" — RESUELTO en 0.2.0
 
 Cuando `Search` reemplaza al título dentro de `TopAppBar`, la pantalla se queda sin encabezado visible;
 hizo falta un `h1` oculto y la clase `.visually-hidden` es propia (`app/app.css`).
 
-### 11. `ListItemLeading variant="avatar"` es un contenedor fijo de 40
+### 11. `ListItemLeading variant="avatar"` es un contenedor fijo de 40 — RESUELTO en 0.2.0
 
 Reply usa avatares de 32 px en las sugerencias de búsqueda; dentro del contenedor de 40 se ve un anillo.
 Se usó 40. Menor.
@@ -135,7 +166,7 @@ el panel actual.
 - **Resuelto en 0.1.1:** `auto` también es pantalla completa en ventanas bajas (< 480 px de alto).
   Verificado a 844×390: la vista de búsqueda es un `<dialog>` modal de 844×390.
 
-### 13. Snackbar con acción: `indefinite` cruza la navegación
+### 13. Snackbar con acción: `indefinite` cruza la navegación — RESUELTO en 0.2.0 (receta)
 
 Por diseño (WCAG 2.2.1) un snackbar con acción no se va solo. En una app con rutas queda visible al
 cambiar de destino (ej. "Conversation archived · Undo" sigue en Groups). La doc podría sugerir
@@ -147,7 +178,7 @@ Hallazgos al construir `/messages/` (chat) con componentes que el inbox no usaba
 `SplitButton`, `SuggestionChip` en `ChipGroup`, `Badge`, `LoadingIndicator`, `DividerSubhead`,
 `Tooltip`, `MenuSub`. Verificado en Chromium headless a 390, 390×500, 840 y 1440, claro y oscuro.
 
-### 14. Toolbar con un campo de texto: el botón Enviar queda fuera del Tab
+### 14. Toolbar con un campo de texto: el botón Enviar queda fuera del Tab — RESUELTO en 0.2.0
 
 - **Qué:** el composer es un `Toolbar` (como pidió el dueño) con Adjuntar, el `TextFieldTextarea` y el
   `SplitButton`. El foco itinerante de la toolbar deja una sola parada de Tab entre sus botones (la de
@@ -163,7 +194,7 @@ Hallazgos al construir `/messages/` (chat) con componentes que el inbox no usaba
   campo con su propia parada), o documentar que un `Toolbar` no lleva campos y mostrar el patrón del
   composer (campo afuera, botones adentro).
 
-### 15. NavigationSuite no se puede ocultar en una pantalla inmersiva
+### 15. NavigationSuite no se puede ocultar en una pantalla inmersiva — RESUELTO en 0.2.0
 
 - **Qué:** en un teléfono, dentro de la conversación la barra de navegación sigue debajo del composer
   (Google Messages la oculta). Compose tiene `NavigationSuiteType.None`; `NavigationSuite` solo acepta
@@ -175,7 +206,7 @@ Hallazgos al construir `/messages/` (chat) con componentes que el inbox no usaba
 - **Sugerencia:** `layout="none"` (o `hidden`) que la quite y le devuelva la zona segura de abajo al
   scaffold.
 
-### 16. Toolbar docked: nada encima, y la zona segura de abajo puede duplicarse
+### 16. Toolbar docked: nada encima, y la zona segura de abajo puede duplicarse — RESUELTO en 0.2.0
 
 - **Qué:** la doc pide la toolbar como último hijo del contenedor que se desplaza, pegada sola con
   `position: sticky`. No hay lugar para lo que va encima de ella (las respuestas sugeridas, el botón
@@ -188,19 +219,19 @@ Hallazgos al construir `/messages/` (chat) con componentes que el inbox no usaba
 - **Sugerencia:** documentar el caso o aceptar contenido "accessory" encima; y que la docked no sume la
   zona segura cuando hay una barra de navegación debajo (el scaffold ya sabe con `:has()`).
 
-### 17. TextFieldTextarea no crece solo
+### 17. TextFieldTextarea no crece solo — RESUELTO en 0.2.0
 
 No tiene `maxRows`/auto-grow. El composer crece hasta 5 líneas con un `useLayoutEffect` que mide
 `scrollHeight` ("matekit finding" en `ChatPane.tsx`). `field-sizing: content` resolvería en Chromium,
 pero no está en todos los motores. Tampoco hay una variante compacta del campo sin etiqueta: el campo
 filled de 56 px sin `TextFieldLabel` (con `aria-label` y `placeholder`) anda, pero la doc no lo muestra.
 
-### 18. LoadingIndicator sin tamaño
+### 18. LoadingIndicator sin tamaño — RESUELTO en 0.2.0
 
 Como indicador de "escribiendo…" el contenido (48 px, `contained`) queda grande al lado de un avatar de
 32. No hay prop ni variable pública de tamaño. Se dejó así.
 
-### 19. Doc: patrón de "log" para un chat
+### 19. Doc: patrón de "log" para un chat — RESUELTO (doc 0.2.0)
 
 No es de un componente, pero la librería no dice nada sobre listas que crecen (chat, registro). Se
 decidió `role="log"` con `aria-live="off"` y una región `role="status"` aparte que anuncia **solo** los
@@ -214,7 +245,7 @@ un `Dialog` de alerta, más el tema, la paleta y el contraste de matekit aplicad
 Verificado en Chromium headless a 390, 840 y 1440, claro y oscuro, con la paleta naranja y verde y
 contraste alto.
 
-### 20. No hay receta para aplicar el tema guardado antes de pintar (SSR / export estático)
+### 20. No hay receta para aplicar el tema guardado antes de pintar (SSR / export estático) — RESUELTO (receta 0.2.0)
 
 - **Qué:** matekit decide el tema con atributos en `<html>`, pero no dice cómo restaurar uno guardado
   sin parpadeo cuando el HTML viene del servidor. El propio sitio de docs lo aplica en un `useEffect`
@@ -231,7 +262,7 @@ contraste alto.
 - **Sugerencia:** una sección en la guía de temas con este script (o un helper exportado que devuelva
   el texto del script) y la nota de `suppressHydrationWarning`.
 
-### 21. ButtonGroup conectado: en contraste alto lo elegido apenas se distingue
+### 21. ButtonGroup conectado: en contraste alto lo elegido apenas se distingue — RESUELTO en 0.2.0
 
 - **Qué:** con `data-contrast="high"` el ítem elegido y los otros tienen casi el mismo color y el mismo
   texto blanco.
@@ -241,37 +272,67 @@ contraste alto.
   `contrast-high.png`.
 - **Rodeo:** ninguno. Es justo el modo para quien necesita más contraste.
 
-### 22. Button sin color destructivo ni variables públicas de color
+### 22. Button sin color destructivo ni variables públicas de color — RESUELTO en 0.2.0
 
 "Sign out" (en la tarjeta y en el diálogo) pide el color de error. `Button` no tiene `color` y sus
 únicas variables públicas son las de toggle (`--mk-button-selected-*`, `--mk-button-unselected-*`).
 Rodeo: "matekit finding" en `app/app.css` (`.mk-button.danger-button` pisa las privadas `--_content` y
 `--_outline`).
 
-### 23. Slider sin etiqueta visible
+### 23. Slider sin etiqueta visible — RESUELTO en 0.2.0
 
 `TextField`, `Select` y `TimeInput` tienen una parte de etiqueta; `Slider` solo tiene `label` como
 nombre accesible, que no se ve. En un formulario de ajustes hace falta verlo. Rodeo: un `<span>`
 visible con `aria-labelledby` ("matekit finding" en `components/settings/SettingsPane.tsx`).
 
-### 24. No hay grupo de casillas con etiqueta y texto de ayuda/error
+### 24. No hay grupo de casillas con etiqueta y texto de ayuda/error — RESUELTO en 0.2.0
 
 `RadioGroup` tiene `RadioGroupLabel`; para varias `Checkbox` ("Accounts that notify") no hay
 equivalente con supporting/error. Se usó `<fieldset>`/`<legend>` nativos con un texto de ayuda que pasa
 a error (y `error` en cada casilla). "matekit finding" en `SettingsPane.tsx`.
 
-### 25. TimeInput solo tiene el formato grande
+### 25. TimeInput solo tiene el formato grande — RECHAZADO (receta "Compact rows")
 
 Dos `TimeInput` (desde/hasta) ocupan unos 330 px de alto en un teléfono: es el campo grande del time
 picker de Material. Para una fila de ajustes falta una forma compacta (o la receta de un ítem de lista
 que abre el `TimePickerDialog`). Se dejó así.
 
-### 26. Pruebas: Playwright no puede hacer click en el input de un Switch
+### 26. Pruebas: Playwright no puede hacer click en el input de un Switch — RESUELTO en 0.2.0
 
 `getByRole('switch').click()` se queda en "scrolling into view if needed" hasta el timeout: el
 `<input>` tiene `opacity: 0` debajo del `<label>`, que es lo que recibe el click (`elementFromPoint`
 da `LABEL.mk-switch`). Con el mouse real anda (verificado con `page.mouse.click`). Afecta a quien pruebe
 su app con Playwright (matekit también lo usa); `click({ force: true })` lo resuelve. Quizás documentarlo.
+
+## Al actualizar a 0.2.0 (2026-11-30)
+
+### 27. ListItemCheckbox: un hijo posicionado tapa la marca
+
+- **Qué:** el avatar de mk-mail apilaba iniciales y foto con `position: relative`/`absolute`. Dentro de
+  `ListItemCheckbox`, el contenido y la marca comparten la celda de la grilla y la marca no tiene
+  posición propia, así que un hijo posicionado se pinta encima: al marcar, el ítem tomaba el aspecto
+  elegido pero seguía mostrando la foto, sin la marca.
+- **Evidencia:** captura a 390 con dos correos elegidos (fondo de elegido, sin la marca); el HTML del
+  build tiene `.mk-list-item-checkbox-content > .avatar` y la marca después, sin `z-index`.
+- **Rodeo en mk-mail:** ninguno sobre matekit; el `Avatar` apila con grid (`app/app.css`, comentario
+  en `.avatar`), y con eso la marca se ve.
+- **Sugerencia:** `position: relative; z-index: 1` en `.mk-list-item-checkbox-check`, o documentar que el
+  contenido no debe estar posicionado.
+
+### 28. Elegido y actual se ven igual en la lista
+
+Un ítem marcado con `ListItemCheckbox` y el ítem `current` (el correo abierto en el detalle) usan el
+mismo `secondary-container`. Con dos paneles no se distingue el correo abierto de los elegidos salvo
+por la marca del avatar (captura 1440, el primer correo es el actual y los dos siguientes están
+elegidos). Reply usa `primaryContainer` para los elegidos y `secondaryContainer` para el abierto. Abierto;
+sin rodeo.
+
+### 29. Toolbar: una parada por lado, no por botón
+
+Con 0.2.0, desde el campo Tab llega a Send; "More send options" (el otro botón del `SplitButton`, del
+mismo lado) se alcanza con → desde Send, y Tab sale de la toolbar. Es lo que dice el CHANGELOG (una
+parada por lado del campo), pero conviene que la doc del `SplitButton` dentro de una `Toolbar` lo diga.
+Verificado: Tab → Send, → → More send options, Mayús+Tab → campo, Mayús+Tab → Attach.
 
 ## Lo que anduvo bien (para no perderlo)
 
