@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import '@matekit/react/styles.css'
 // The three optional palettes (blue, green, orange), chosen in Settings with data-palette.
 import '@matekit/react/palettes/index.css'
+// The Expressive shapes, for the Articles cover art (Shape).
+import '@matekit/react/shapes.css'
 import './app.css'
 
 import { AppShell } from '@/components/AppShell'
