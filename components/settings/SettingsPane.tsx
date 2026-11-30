@@ -14,6 +14,9 @@ import {
   CardHeadline,
   CardSubhead,
   Checkbox,
+  CheckboxGroup,
+  CheckboxGroupLabel,
+  CheckboxGroupSupporting,
   CircularProgressIndicator,
   Dialog,
   DialogActions,
@@ -24,6 +27,7 @@ import {
   LinearProgressIndicator,
   List,
   ListItem,
+  ListItemAction,
   ListItemHeadline,
   ListItemSupporting,
   Pane,
@@ -36,10 +40,8 @@ import {
   SelectOption,
   SelectSupporting,
   Slider,
+  SliderLabel,
   Switch,
-  TimeInput,
-  TimeInputLabel,
-  TimeInputSupporting,
   Tooltip,
   TopAppBar,
   TopAppBarLeading,
@@ -48,6 +50,8 @@ import {
 } from '@matekit/react'
 
 import { Avatar } from '@/components/Avatar'
+import { formatTime } from '@/components/compose/ComposeProvider'
+import { ScheduleTimeDialog } from '@/components/compose/ScheduleTimeDialog'
 import { currentAccount, fullName, userAccounts } from '@/lib/data'
 import { CONTRASTS, PALETTES, TEXT_SCALE, type ContrastChoice, type PaletteChoice, type ThemeChoice } from '@/lib/settings'
 
@@ -71,6 +75,7 @@ export function SettingsPane() {
   const [usedGb, setUsedGb] = useState(3.2)
   const [clearing, setClearing] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
+  const [editingTime, setEditingTime] = useState<'quietFrom' | 'quietTo' | null>(null)
 
   const setAppearance = (patch: Partial<typeof a>) => update((s) => ({ ...s, appearance: { ...s.appearance, ...patch } }))
   const setNotifications = (patch: Partial<typeof n>) =>
@@ -122,7 +127,7 @@ export function SettingsPane() {
             <CardContent>
               <p className="settings-text">Signed in on this device. Two more accounts are linked.</p>
               <CardActions>
-                <Button variant="outlined" className="danger-button" onClick={() => setSignOutOpen(true)}>
+                <Button variant="outlined" color="error" onClick={() => setSignOutOpen(true)}>
                   Sign out
                 </Button>
               </CardActions>
@@ -191,13 +196,7 @@ export function SettingsPane() {
           <h2 id="settings-reading" className="settings-heading">
             Reading
           </h2>
-          {/* matekit finding: Slider has no visible label part (TextField, Select and TimeInput do);
-              `label` is only the accessible name. A visible span names it with aria-labelledby. */}
-          <span id="text-size-label" className="settings-label">
-            Message text size
-          </span>
           <Slider
-            aria-labelledby="text-size-label"
             min={TEXT_SCALE.min}
             max={TEXT_SCALE.max}
             step={TEXT_SCALE.step}
@@ -205,7 +204,9 @@ export function SettingsPane() {
             value={a.textScale}
             onValueChange={(v) => setAppearance({ textScale: v })}
             format={percent}
-          />
+          >
+            <SliderLabel>Message text size</SliderLabel>
+          </Slider>
           <p className="settings-preview thread-item-body" aria-live="polite">
             Preview: Ramiro says the van fits four people and the bags.
           </p>
@@ -248,37 +249,39 @@ export function SettingsPane() {
             </ListItem>
           </List>
 
-          <div className="settings-times">
-            <TimeInput
-              value={n.quietFrom}
-              onValueChange={(v) => v && setNotifications({ quietFrom: v })}
-              hourCycle={12}
-              disabled={!n.quietHours}
-              error={quietError}
-            >
-              <TimeInputLabel>From</TimeInputLabel>
-            </TimeInput>
-            <TimeInput
-              value={n.quietTo}
-              onValueChange={(v) => v && setNotifications({ quietTo: v })}
-              hourCycle={12}
-              disabled={!n.quietHours}
-              error={quietError}
-            >
-              <TimeInputLabel>To</TimeInputLabel>
-              <TimeInputSupporting>{quietError ? 'Start and end must be different' : 'Ends the next morning if earlier'}</TimeInputSupporting>
-            </TimeInput>
-          </div>
+          {/* Quiet hours as compact rows that open the time picker: matekit's "Compact rows" recipe
+              (0.2.0 docs). Material 3 has no compact TimeInput. */}
+          <List aria-label="Quiet hours" className="settings-list">
+            {(['quietFrom', 'quietTo'] as const).map((field) => (
+              <ListItem key={field}>
+                <ListItemHeadline>
+                  <ListItemAction aria-haspopup="dialog" disabled={!n.quietHours} onClick={() => setEditingTime(field)}>
+                    {field === 'quietFrom' ? 'From' : 'Until'}
+                  </ListItemAction>
+                </ListItemHeadline>
+                <ListItemSupporting>{field === 'quietTo' && quietError ? 'Start and end must be different' : formatTime(n[field])}</ListItemSupporting>
+              </ListItem>
+            ))}
+          </List>
+          <ScheduleTimeDialog
+            open={editingTime !== null}
+            initial={editingTime ? n[editingTime] : '22:00'}
+            title={editingTime === 'quietTo' ? 'Quiet hours end' : 'Quiet hours start'}
+            onCancel={() => setEditingTime(null)}
+            onConfirm={(time) => {
+              if (editingTime) setNotifications({ [editingTime]: time })
+              setEditingTime(null)
+            }}
+          />
 
-          {/* matekit finding: there is no checkbox group with a label and supporting/error text
-              (RadioGroup has RadioGroupLabel); a native fieldset/legend does it here. */}
-          <fieldset className="settings-fieldset" aria-describedby="accounts-help" aria-invalid={accountsError || undefined}>
-            <legend className="settings-label">Accounts that notify</legend>
+          <CheckboxGroup error={accountsError}>
+            <CheckboxGroupLabel>Accounts that notify</CheckboxGroupLabel>
             {userAccounts.map((acc) => (
               <Checkbox
                 key={acc.email}
+                name="notify-accounts"
+                value={acc.email}
                 checked={n.accounts.includes(acc.email)}
-                error={accountsError}
                 onChange={(e) =>
                   setNotifications({
                     accounts: e.target.checked ? [...n.accounts, acc.email] : n.accounts.filter((x) => x !== acc.email),
@@ -288,10 +291,10 @@ export function SettingsPane() {
                 {acc.email}
               </Checkbox>
             ))}
-            <p id="accounts-help" className="settings-help" data-error={accountsError || undefined}>
+            <CheckboxGroupSupporting>
               {accountsError ? 'Choose at least one account, or turn notifications off.' : 'Notifications show which account they belong to.'}
-            </p>
-          </fieldset>
+            </CheckboxGroupSupporting>
+          </CheckboxGroup>
         </section>
 
         <Divider />
@@ -325,7 +328,7 @@ export function SettingsPane() {
           </Button>
           <Button
             variant="text"
-            className="danger-button"
+            color="error"
             onClick={() => {
               setSignOutOpen(false)
               void snackbar.show({ message: 'Signed out (demo: nothing changed)' })

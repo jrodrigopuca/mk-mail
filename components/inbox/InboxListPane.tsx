@@ -4,11 +4,10 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import {
-  EditIcon,
-  ExtendedFab,
   List,
   ListItem,
   ListItemAction,
+  ListItemCheckbox,
   ListItemHeadline,
   ListItemLeading,
   ListItemOverline,
@@ -23,6 +22,7 @@ import {
   SearchSuggestion,
   SearchView,
   TopAppBar,
+  VisuallyHidden,
 } from '@matekit/react'
 
 import { Avatar } from '@/components/Avatar'
@@ -30,7 +30,7 @@ import { useCompose } from '@/components/compose/ComposeProvider'
 import { currentAccount, emailHref, fullName, participants, type Email, type MailboxType } from '@/lib/data'
 
 import { AccountSheet } from './AccountSheet'
-import { SelectAvatar } from './SelectAvatar'
+import { useComposeFab } from './ComposeFabState'
 import { StarToggle } from '../StarToggle'
 
 const MAILBOX_LABEL: Record<MailboxType, string> = {
@@ -42,9 +42,9 @@ const MAILBOX_LABEL: Record<MailboxType, string> = {
 }
 
 /**
- * Reply's ReplyEmailList: the docked search bar and the list of emails, plus the extended FAB that
- * Reply shows only with the bottom navigation bar. Client component: search text, multi-selection,
- * the FAB collapsing on scroll and the account sheet are interaction state. The emails come from
+ * Reply's ReplyEmailList: the docked search bar and the list of emails. Client component: search
+ * text, multi-selection, the scroll position (which collapses the bar's FAB, in AppShell) and the
+ * account sheet are interaction state. The emails come from
  * the server layout as props.
  */
 export function InboxListPane({ emails }: { emails: Email[] }) {
@@ -53,7 +53,7 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
   const { openCompose, drafts } = useCompose()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set())
-  const [atTop, setAtTop] = useState(true)
+  const { setAtTop } = useComposeFab()
   const [accountsOpen, setAccountsOpen] = useState(false)
 
   // The open email: the one in the URL; on "/" (two panes) Reply opens the first one.
@@ -87,9 +87,7 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
       onScroll={(e) => setAtTop(e.currentTarget.scrollTop < 8)}
     >
       <TopAppBar className="inbox-bar">
-        <h1 id="inbox-title" className="visually-hidden">
-          Inbox
-        </h1>
+        <VisuallyHidden render={<h1 id="inbox-title" />}>Inbox</VisuallyHidden>
         <Search
           value={query}
           onValueChange={setQuery}
@@ -114,11 +112,12 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
               </button>
             </SearchBarTrailing>
           </SearchBar>
-          <SearchView emptyLabel="No item found">
+          {/* Reply's suggestions use 32 px avatars (matekit 0.2.0's --mk-list-item-avatar-size). */}
+          <SearchView emptyLabel="No item found" className="search-suggestions">
             {results.map((email) => (
               <SearchSuggestion key={email.id} value={String(email.id)} textValue={email.subject}>
                 <ListItemLeading variant="avatar">
-                  <Avatar account={email.sender} />
+                  <Avatar account={email.sender} size={32} />
                 </ListItemLeading>
                 <ListItemHeadline>{email.subject}</ListItemHeadline>
                 <ListItemSupporting>{participants(email).map(fullName).join(', ')}</ListItemSupporting>
@@ -155,9 +154,17 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
         {emails.map((email) => {
           const isSelected = selected.has(email.id)
           return (
-            <ListItem key={email.id} align="top" className="email-item" data-selected={isSelected || undefined}>
+            <ListItem key={email.id} align="top" className="email-item">
               <ListItemLeading variant="avatar">
-                <SelectAvatar account={email.sender} selected={isSelected} onToggle={() => toggle(email.id)} />
+                {/* Reply's avatar that toggles the selection (a long press too in Reply; not on the
+                    web, see docs). A checked ListItemCheckbox gives the item the selected look. */}
+                <ListItemCheckbox
+                  label={`Select "${email.subject}"`}
+                  checked={isSelected}
+                  onChange={() => toggle(email.id)}
+                >
+                  <Avatar account={email.sender} />
+                </ListItemCheckbox>
               </ListItemLeading>
               <ListItemOverline>
                 {email.sender.isCurrentAccount ? 'Me' : email.sender.firstName}
@@ -177,14 +184,6 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
           )
         })}
       </List>
-
-      {/* Only with the navigation bar (compact width or height); the rail has its own FAB. */}
-      <div className="compose-fab-slot">
-        <ExtendedFab color="tertiary-container" expanded={atTop} onClick={() => openCompose()}>
-          <EditIcon />
-          Compose
-        </ExtendedFab>
-      </div>
 
       <AccountSheet open={accountsOpen} onClose={() => setAccountsOpen(false)} />
     </Pane>

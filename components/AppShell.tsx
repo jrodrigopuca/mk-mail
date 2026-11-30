@@ -16,6 +16,7 @@ import {
   NavigationRailItemIcon,
   NavigationRailItemLabel,
   NavigationSuite,
+  NavigationSuiteBarFab,
   NavigationSuiteHeader,
   NavigationSuiteItem,
   NavigationSuiteItemIcon,
@@ -26,7 +27,9 @@ import {
 } from '@matekit/react'
 
 import { ComposeProvider, useCompose } from './compose/ComposeProvider'
+import { ComposeFabState, useComposeFab } from './inbox/ComposeFabState'
 import { DESTINATIONS } from './destinations'
+import { RouteSignal } from './RouteSignal'
 
 /**
  * The app frame (Reply's ReplyNavigationWrapper + NavHost): matekit's PaneScaffold with the
@@ -39,9 +42,13 @@ import { DESTINATIONS } from './destinations'
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SnackbarHost>
+      <RouteSignal>
       <ComposeProvider>
-        <Frame>{children}</Frame>
+        <ComposeFabState>
+          <Frame>{children}</Frame>
+        </ComposeFabState>
       </ComposeProvider>
+      </RouteSignal>
     </SnackbarHost>
   )
 }
@@ -89,7 +96,7 @@ function Frame({ children }: { children: ReactNode }) {
         {DESTINATIONS.map(({ href, label, Icon, matches }) => (
           <NavigationRailItem key={href} current={matches(pathname)} render={<Link href={href} />}>
             <NavigationRailItemIcon>
-              <Icon />
+              <Icon filled={matches(pathname)} />
             </NavigationRailItemIcon>
             <NavigationRailItemLabel>{label}</NavigationRailItemLabel>
           </NavigationRailItem>
@@ -115,8 +122,15 @@ interface NavigationProps {
 }
 
 function Navigation({ pathname, onMenu, onCompose }: NavigationProps) {
+  const { atTop } = useComposeFab()
+  const inInbox = DESTINATIONS[0]!.matches(pathname)
+  // In a conversation on a phone the bar goes away (Google Messages does the same): with the
+  // on-screen keyboard open it would leave almost no room for the messages. The rail stays in
+  // wider windows (matekit 0.2.0, compactLayout="none").
+  const inConversation = /^\/messages\/[^/]+/.test(pathname)
   return (
-    <NavigationSuite aria-label="Main">
+    // Icons only, like Reply's bar and rail; each label stays as the destination's name.
+    <NavigationSuite aria-label="Main" labels="hidden" compactLayout={inConversation ? 'none' : undefined}>
       <NavigationSuiteHeader>
         <IconButton label="Open navigation" aria-haspopup="dialog" size="md" shape="square" onClick={onMenu}>
           <MenuIcon />
@@ -125,10 +139,20 @@ function Navigation({ pathname, onMenu, onCompose }: NavigationProps) {
           <EditIcon />
         </Fab>
       </NavigationSuiteHeader>
+      {/* Reply's extended FAB, only in the inbox and only with the bar; it collapses once the list
+          scrolls. matekit places it above the bar and raises snackbars above both. */}
+      {inInbox && (
+        <NavigationSuiteBarFab>
+          <ExtendedFab color="tertiary-container" expanded={atTop} onClick={onCompose}>
+            <EditIcon />
+            Compose
+          </ExtendedFab>
+        </NavigationSuiteBarFab>
+      )}
       {DESTINATIONS.map(({ href, label, Icon, matches }) => (
         <NavigationSuiteItem key={href} current={matches(pathname)} render={<Link href={href} />}>
           <NavigationSuiteItemIcon>
-            <Icon />
+            <Icon filled={matches(pathname)} />
           </NavigationSuiteItemIcon>
           <NavigationSuiteItemLabel>{label}</NavigationSuiteItemLabel>
         </NavigationSuiteItem>

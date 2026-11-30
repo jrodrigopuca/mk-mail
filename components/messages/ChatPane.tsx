@@ -28,15 +28,18 @@ import {
   TextField,
   TextFieldTextarea,
   Toolbar,
+  ToolbarDock,
   Tooltip,
   TopAppBar,
   TopAppBarLeading,
   TopAppBarSubtitle,
   TopAppBarTitle,
   useSnackbar,
+  VisuallyHidden,
 } from '@matekit/react'
 
 import { Avatar } from '@/components/Avatar'
+import { useRouteSignal } from '@/components/RouteSignal'
 import { formatTime } from '@/components/compose/ComposeProvider'
 import { ScheduleTimeDialog } from '@/components/compose/ScheduleTimeDialog'
 import { fullName, people } from '@/lib/data'
@@ -44,8 +47,6 @@ import type { Chat, ChatMessage } from '@/lib/chats'
 
 import { useChatStore } from './ChatStore'
 
-/** The composer grows up to this many lines, then scrolls. */
-const MAX_LINES = 5
 /** How close to the end (px) still counts as "at the bottom" for following new messages. */
 const NEAR_BOTTOM = 80
 /** The typing demo delivers its message this long after the chat opens. */
@@ -77,8 +78,8 @@ function groupMessages(messages: ChatMessage[]): Day[] {
 export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }) {
   const store = useChatStore()
   const snackbar = useSnackbar()
+  const routeSignal = useRouteSignal()
   const paneRef = useRef<HTMLElement>(null)
-  const fieldRef = useRef<HTMLTextAreaElement>(null)
   const [text, setText] = useState('')
   const [scheduleOpen, setScheduleOpen] = useState(false)
   const [newBelow, setNewBelow] = useState(false)
@@ -124,16 +125,6 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
     return () => window.clearTimeout(timer)
   }, [chat.id])
 
-  // matekit finding: TextFieldTextarea has no auto-grow (no `maxRows`); the composer grows with its
-  // content up to MAX_LINES here, then scrolls (CSS field-sizing: content is not in every engine).
-  useLayoutEffect(() => {
-    const el = fieldRef.current
-    if (!el) return
-    el.style.blockSize = 'auto'
-    const line = parseFloat(getComputedStyle(el).lineHeight) || 24
-    el.style.blockSize = `${Math.min(el.scrollHeight, line * MAX_LINES)}px`
-  }, [text])
-
   const send = (value = text, notice?: string) => {
     const body = value.trim()
     if (!body) return
@@ -155,7 +146,8 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
 
   const remove = async (message: ChatMessage) => {
     const undo = store.remove(chat, message.id)
-    const result = await snackbar.show({ message: 'Message deleted', action: 'Undo' })
+    // Undo only while the user stays in this conversation (matekit's signal recipe).
+    const result = await snackbar.show({ message: 'Message deleted', action: 'Undo', signal: routeSignal() })
     if (result === 'action') undo()
   }
 
@@ -230,7 +222,7 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
                     {group.messages.map((m) => (
                       <div key={m.id} className="msg-row">
                         <p className="bubble">
-                          <span className="visually-hidden">{own ? 'You' : fullName(m.from)}, {m.time}: </span>
+                          <VisuallyHidden>{own ? 'You' : fullName(m.from)}, {m.time}: </VisuallyHidden>
                           {m.text}
                         </p>
                         <MessageMenu
@@ -245,7 +237,7 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
                       {last.time}
                       {receipt && last === lastOwn && ` · ${receipt}`}
                     </span>
-                    {receipt && last === lastOwn && <span className="visually-hidden">{receipt}</span>}
+                    {receipt && last === lastOwn && <VisuallyHidden>{receipt}</VisuallyHidden>}
                   </div>
                 </div>
               )
@@ -255,20 +247,17 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
         {typing && (
           <div className="typing" aria-hidden="true">
             <Avatar account={typing} size={32} />
-            <LoadingIndicator contained label={`${typing.firstName} is typing`} />
+            <LoadingIndicator contained size={32} label={`${typing.firstName} is typing`} />
             <span className="typing-text">{typing.firstName} is typing…</span>
           </div>
         )}
       </div>
 
-      <p className="visually-hidden" role="status">
-        {announcement}
-      </p>
+      <VisuallyHidden render={<p role="status" />}>{announcement}</VisuallyHidden>
 
-      {/* Everything below the log stays at the bottom of the pane (sticky). matekit finding: a docked
-          Toolbar goes as the last child of the scroller and sticks by itself, but there is no place
-          for content stacked above it (smart replies, "New messages"); this wrapper sticks instead. */}
-      <div className="composer-dock">
+      {/* matekit's ToolbarDock: the sticky bottom of the pane, with the suggestions and the
+          "New messages" button right above the docked composer. */}
+      <ToolbarDock>
         {newBelow && (
           <div className="new-below">
             <Button variant="tonal" size="sm" onClick={() => scrollToBottom('smooth')}>
@@ -297,8 +286,9 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
           </Tooltip>
           <TextField className="composer-field">
             <TextFieldTextarea
-              ref={fieldRef}
               rows={1}
+              // Grows with the text up to 5 lines, then scrolls (matekit 0.2.0, CSS only).
+              maxRows={5}
               aria-label={`Message ${chat.title}`}
               placeholder="Message"
               value={text}
@@ -317,7 +307,7 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
             </Menu>
           </SplitButton>
         </Toolbar>
-      </div>
+      </ToolbarDock>
 
       <ScheduleTimeDialog
         open={scheduleOpen}

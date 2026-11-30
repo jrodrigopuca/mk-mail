@@ -71,10 +71,11 @@ function ThreadItem({ message, subject, everyone }: { message: Message; subject:
   // Reply answers the sender; when the sender is the signed-in user, the people it was sent to.
   const replyTo = message.sender.isCurrentAccount ? message.recipients : [message.sender]
   return (
-    <Card variant="filled" adaptive={false} className="thread-item">
+    // Each message is an <article> (matekit 0.2.0's Card render), named by its sender's heading.
+    <Card variant="filled" adaptive={false} className="thread-item" render={<article aria-labelledby={`msg-${message.id}`} />}>
       <CardHeader>
         <Avatar account={message.sender} />
-        <CardHeadline>{message.sender.isCurrentAccount ? `${fullName(message.sender)} (me)` : fullName(message.sender)}</CardHeadline>
+        <CardHeadline id={`msg-${message.id}`}>{message.sender.isCurrentAccount ? `${fullName(message.sender)} (me)` : fullName(message.sender)}</CardHeadline>
         <CardSubhead>{message.createdAt}</CardSubhead>
         <StarToggle initial={false} label={`Star message from ${fullName(message.sender)}`} />
       </CardHeader>
@@ -90,8 +91,9 @@ function ThreadItem({ message, subject, everyone }: { message: Message; subject:
           <p className="thread-item-empty">This message has no text.</p>
         )}
         {message.attachments.length > 0 && (
-          // Plain items, not chips: an AssistChip is always a button or a link, and there is
-          // nothing to open in this demo (matekit finding: no static chip).
+          // Plain items, not chips: matekit's "Attachments" recipe (0.2.0 docs) says a chip always
+          // acts (AssistChip with href + download); a read-only value is text or a list, and this
+          // demo has no files to download.
           <ul className="attachments" aria-label="Attachments">
             {message.attachments.map((a) => (
               <li key={a.name} className="attachment">

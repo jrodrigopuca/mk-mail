@@ -3,6 +3,8 @@
 import { createContext, use, useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSnackbar } from '@matekit/react'
 
+import { useRouteSignal } from '@/components/RouteSignal'
+
 import { ComposeDialog, type Draft } from './ComposeDialog'
 
 /** A draft kept in the Drafts mailbox (client state only: the sample data is static). */
@@ -39,6 +41,7 @@ export const isEmptyDraft = (d: Draft) => !d.to.trim() && !d.subject.trim() && !
  */
 export function ComposeProvider({ children }: { children: ReactNode }) {
   const snackbar = useSnackbar()
+  const routeSignal = useRouteSignal()
   const [open, setOpen] = useState(false)
   // A new key per opening resets the dialog's fields (state that must reset resets by key).
   const [session, setSession] = useState(0)
@@ -93,10 +96,11 @@ export function ComposeProvider({ children }: { children: ReactNode }) {
       if (isEmptyDraft(draft)) return
       // With an action matekit keeps the snackbar until it is used or closed (WCAG 2.2.1): Undo has
       // to stay reachable by keyboard and screen readers.
-      const result = await show({ message: 'Draft discarded', action: 'Undo' })
+      // Undo for this screen only (matekit's signal recipe): leaving it dismisses the snackbar.
+      const result = await show({ message: 'Draft discarded', action: 'Undo', signal: routeSignal() })
       if (result === 'action') openCompose(draft, id ?? undefined)
     },
-    [snackbar, draftId, openCompose],
+    [snackbar, draftId, openCompose, routeSignal],
   )
 
   const send = useCallback(

@@ -18,23 +18,10 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-/* matekit finding: no visually-hidden utility (needed for the inbox's h1, which the search bar
-   replaces visually). */
-.visually-hidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* --- Avatar --- */
+/* Initials and photo stacked with grid (not position): positioned content would paint over the
+   check of a ListItemCheckbox (see docs/matekit-findings.md, finding 30). */
 .avatar {
-  position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -46,9 +33,11 @@ body {
     var(--md-sys-typescale-title-medium-font);
 }
 
+.avatar > * {
+  grid-area: 1 / 1;
+}
+
 .avatar > img {
-  position: absolute;
-  inset: 0;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -95,66 +84,6 @@ body {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-}
-
-/* matekit finding: a list item has a "selected" look only for `current` or a checked
-   checkbox/radio; a multi-selection made by another control has no public way to get it.
-   Reply uses Primary Container for selected emails. These are the item's private variables. */
-.email-item[data-selected] {
-  --_container: var(--md-sys-color-primary-container);
-  --_headline: var(--md-sys-color-on-primary-container);
-  --_supporting: var(--md-sys-color-on-primary-container);
-  --_overline: var(--md-sys-color-on-primary-container);
-  --_leading: var(--md-sys-color-on-primary-container);
-  --_trailing: var(--md-sys-color-on-primary-container);
-  --_layer: var(--md-sys-color-on-primary-container);
-}
-
-.select-avatar {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.select-avatar:focus-visible {
-  outline: 3px solid var(--md-sys-color-secondary);
-  outline-offset: 2px;
-}
-
-.select-avatar-check {
-  display: grid;
-  place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-}
-
-/* Reply's extended FAB, bottom end, only with the navigation bar (the NavigationSuite's own media
-   query: compact width or compact height). Sticky at the end of the scrolling pane. */
-.compose-fab-slot {
-  position: sticky;
-  inset-block-end: var(--md-sys-space-200);
-  display: flex;
-  justify-content: flex-end;
-  padding-inline: var(--md-sys-space-200);
-  pointer-events: none;
-}
-
-.compose-fab-slot > * {
-  pointer-events: auto;
-}
-
-@media (width >= 37.5rem) and (height >= 30rem) {
-  .compose-fab-slot {
-    display: none;
-  }
 }
 
 /* --- Detail pane --- */
@@ -255,16 +184,6 @@ body {
   color: var(--md-sys-color-outline);
   font: var(--md-sys-typescale-body-small-weight) var(--md-sys-typescale-body-small-size) / var(--md-sys-typescale-body-small-line-height)
     var(--md-sys-typescale-body-small-font);
-}
-
-/* --- Snackbar above the navigation bar ---
-   matekit finding (same as the FAB slot): the host does not know about the NavigationSuite's bar;
-   `--mk-snackbar-offset` is the public way to raise it, with the suite's bar media query repeated.
-   64 is the bar's height (the bar already takes the bottom safe area, the host adds it too). */
-@media (width < 37.5rem), (height < 30rem) {
-  :root {
-    --mk-snackbar-offset: 64px;
-  }
 }
 
 /* --- Direct Messages: conversation list --- */
@@ -443,14 +362,6 @@ body {
     var(--md-sys-typescale-label-medium-font);
 }
 
-.composer-dock {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-}
-
 .new-below {
   display: flex;
   justify-content: center;
@@ -522,9 +433,6 @@ body {
     var(--md-sys-typescale-body-small-font);
 }
 
-.settings-help[data-error] {
-  color: var(--md-sys-color-error);
-}
 
 .settings-field {
   inline-size: min(100%, 20rem);
@@ -541,23 +449,6 @@ body {
   margin-inline: calc(-1 * var(--md-sys-space-200));
 }
 
-.settings-times {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--md-sys-space-200);
-}
-
-.settings-fieldset {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--md-sys-space-50);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
-}
-
 .settings-row {
   display: flex;
   align-items: center;
@@ -572,9 +463,8 @@ body {
   background: var(--md-sys-color-surface-container);
 }
 
-/* matekit finding: Button has no destructive/error color and no public color variables (only the
-   toggle ones); this overrides the button's private --_content and --_outline. */
-.mk-button.danger-button {
-  --_content: var(--md-sys-color-error);
-  --_outline: var(--md-sys-color-error);
+
+/* Reply's search suggestions use 32 px avatars. */
+.search-suggestions {
+  --mk-list-item-avatar-size: 32px;
 }

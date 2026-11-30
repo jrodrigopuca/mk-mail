@@ -1,12 +1,10 @@
 import type { ComponentType } from 'react'
-import type { IconProps } from '@matekit/react'
-
-import { ArticleIcon, ChatBubbleIcon, GroupIcon, InboxIcon } from './icons'
+import { ArticleIcon, ChatBubbleIcon, GroupIcon, InboxIcon, type FillableIconProps } from '@matekit/react'
 
 export interface Destination {
   href: string
   label: string
-  Icon: ComponentType<IconProps>
+  Icon: ComponentType<FillableIconProps>
   /** Whether a pathname (without the basePath) belongs to this destination. */
   matches: (pathname: string) => boolean
 }

@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { IconButton, Menu, MenuContent, MenuDivider, MenuItem, MenuTrigger, MoreVertIcon, useSnackbar } from '@matekit/react'
 
+import { useRouteSignal } from '@/components/RouteSignal'
+
 /**
  * Reply's more-options button (a TODO in the sample). The data is static, so the actions only
  * report what they would do; "Archive" and "Delete" offer Undo, as a mail app would.
@@ -10,9 +12,11 @@ import { IconButton, Menu, MenuContent, MenuDivider, MenuItem, MenuTrigger, More
 export function EmailActionsMenu({ subject }: { subject: string }) {
   const snackbar = useSnackbar()
   const router = useRouter()
+  const routeSignal = useRouteSignal()
   const act = async (message: string, leave: boolean) => {
     if (leave) router.push('/')
-    const result = await snackbar.show({ message, action: leave ? 'Undo' : undefined })
+    // Undo lives as long as the user stays on the inbox it landed on (matekit's signal recipe).
+    const result = await snackbar.show({ message, action: leave ? 'Undo' : undefined, signal: routeSignal(leave ? '/' : undefined) })
     if (result === 'action') router.back()
   }
   return (
