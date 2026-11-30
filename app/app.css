@@ -187,6 +187,9 @@ body {
   color: var(--md-sys-color-on-surface-variant);
   font: var(--md-sys-typescale-body-large-weight) var(--md-sys-typescale-body-large-size) / var(--md-sys-typescale-body-large-line-height)
     var(--md-sys-typescale-body-large-font);
+  /* Settings > Reading > Text size: a factor on matekit's Body Large (size and line height). */
+  font-size: calc(var(--md-sys-typescale-body-large-size) * var(--mk-mail-text-scale, 1));
+  line-height: calc(var(--md-sys-typescale-body-large-line-height) * var(--mk-mail-text-scale, 1));
 }
 
 .thread-item-body > p {
@@ -393,6 +396,8 @@ body {
   white-space: pre-wrap;
   font: var(--md-sys-typescale-body-large-weight) var(--md-sys-typescale-body-large-size) / var(--md-sys-typescale-body-large-line-height)
     var(--md-sys-typescale-body-large-font);
+  font-size: calc(var(--md-sys-typescale-body-large-size) * var(--mk-mail-text-scale, 1));
+  line-height: calc(var(--md-sys-typescale-body-large-line-height) * var(--mk-mail-text-scale, 1));
 }
 
 .msg-group[data-own] .bubble {
@@ -469,4 +474,107 @@ body {
 .composer-field textarea {
   resize: none;
   overflow-y: auto;
+}
+
+/* --- Settings --- */
+/* One centered column (see README, "Settings"): readable line length on wide windows. */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-space-300);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 45rem;
+  margin-inline: auto;
+  padding: var(--md-sys-space-200) var(--md-sys-space-200) var(--md-sys-space-500);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-space-200);
+}
+
+.settings-heading {
+  margin: 0;
+  color: var(--md-sys-color-primary);
+  font: var(--md-sys-typescale-title-medium-weight) var(--md-sys-typescale-title-medium-size) / var(--md-sys-typescale-title-medium-line-height)
+    var(--md-sys-typescale-title-medium-font);
+}
+
+.settings-label {
+  padding: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-title-small-weight) var(--md-sys-typescale-title-small-size) / var(--md-sys-typescale-title-small-line-height)
+    var(--md-sys-typescale-title-small-font);
+}
+
+.settings-text,
+.settings-help {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium-weight) var(--md-sys-typescale-body-medium-size) / var(--md-sys-typescale-body-medium-line-height)
+    var(--md-sys-typescale-body-medium-font);
+}
+
+.settings-help {
+  font: var(--md-sys-typescale-body-small-weight) var(--md-sys-typescale-body-small-size) / var(--md-sys-typescale-body-small-line-height)
+    var(--md-sys-typescale-body-small-font);
+}
+
+.settings-help[data-error] {
+  color: var(--md-sys-color-error);
+}
+
+.settings-field {
+  inline-size: min(100%, 20rem);
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--md-sys-space-100);
+}
+
+.settings-list {
+  margin-inline: calc(-1 * var(--md-sys-space-200));
+}
+
+.settings-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--md-sys-space-200);
+}
+
+.settings-fieldset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--md-sys-space-50);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--md-sys-space-200);
+  min-block-size: 48px;
+}
+
+.settings-preview {
+  margin: 0;
+  padding: var(--md-sys-space-150) var(--md-sys-space-200);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+}
+
+/* matekit finding: Button has no destructive/error color and no public color variables (only the
+   toggle ones); this overrides the button's private --_content and --_outline. */
+.mk-button.danger-button {
+  --_content: var(--md-sys-color-error);
+  --_outline: var(--md-sys-color-error);
 }

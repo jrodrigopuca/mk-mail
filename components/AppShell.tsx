@@ -21,6 +21,7 @@ import {
   NavigationSuiteItemIcon,
   NavigationSuiteItemLabel,
   PaneScaffold,
+  SettingsIcon,
   SnackbarHost,
 } from '@matekit/react'
 
@@ -93,6 +94,15 @@ function Frame({ children }: { children: ReactNode }) {
             <NavigationRailItemLabel>{label}</NavigationRailItemLabel>
           </NavigationRailItem>
         ))}
+        {/* Settings is not a destination of the suite (it would be the bar's 5th, and Material
+            and Gmail keep settings out of the main navigation); it lives in the expanded
+            navigation, like Gmail's drawer, and in the accounts sheet. */}
+        <NavigationRailItem current={pathname.startsWith('/settings')} render={<Link href="/settings/" />}>
+          <NavigationRailItemIcon>
+            <SettingsIcon filled={pathname.startsWith('/settings')} />
+          </NavigationRailItemIcon>
+          <NavigationRailItemLabel>Settings</NavigationRailItemLabel>
+        </NavigationRailItem>
       </ModalNavigationRail>
     </>
   )

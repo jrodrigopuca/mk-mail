@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import {
   BottomSheet,
   BottomSheetContent,
@@ -11,6 +12,7 @@ import {
   ListItemHeadline,
   ListItemLeading,
   ListItemSupporting,
+  SettingsIcon,
   useSnackbar,
 } from '@matekit/react'
 
@@ -50,6 +52,18 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
               <ListItemSupporting>{account.email}</ListItemSupporting>
             </ListItem>
           ))}
+        </List>
+        <List aria-label="More">
+          <ListItem>
+            <ListItemLeading>
+              <SettingsIcon />
+            </ListItemLeading>
+            <ListItemHeadline>
+              <ListItemAction render={<Link href="/settings/" />} onClick={onClose}>
+                Settings
+              </ListItemAction>
+            </ListItemHeadline>
+          </ListItem>
         </List>
       </BottomSheetContent>
     </BottomSheet>

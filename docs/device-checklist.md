@@ -97,3 +97,28 @@ ventana (y `100dvh`), así el composer queda arriba del teclado. Safari lo ignor
 - [ ] **Barra de navegación** abajo dentro de la conversación: anotar si molesta (hallazgo 15).
 - [ ] **Badge** de no leídos en la lista: desaparece al abrir la conversación.
 - [ ] **Apaisado:** el composer y el teclado juntos dejan ver algún mensaje.
+
+## Settings (`/mk-mail/settings/`)
+
+Se entra desde el avatar del buscador (hoja de cuentas → Settings) o desde el menú ☰ del rail (en
+tablet o apaisado). No está en la barra de navegación.
+
+- [ ] **Tema sin parpadeo:** elegir Dark (o Light distinto del sistema), cerrar la pestaña y volver a
+      abrir el sitio (y un enlace profundo, `/mk-mail/inbox/4/`): la primera imagen ya sale en el tema
+      elegido, sin destello blanco. Repetir desde el ícono de la pantalla de inicio en iPhone.
+- [ ] **Paleta y contraste:** cambiar a Green/Orange y a High; el cambio llega a diálogos, menús, la
+      hoja de cuentas y el snackbar. Con contraste High, anotar si el botón elegido de "Contrast" se
+      distingue (hallazgo 21).
+- [ ] **System:** con Theme = System y Contrast = System, cambiar el modo oscuro y "aumentar contraste"
+      del sistema con la app abierta: sigue al sistema sin recargar.
+- [ ] **Tamaño de texto:** el slider con el dedo (y con TalkBack/VoiceOver: ajustable, anuncia el
+      porcentaje); el texto de los correos y de los mensajes del chat cambia.
+- [ ] **Switches:** tocar la fila entera alterna el switch; "mentions only" se deshabilita sin
+      Direct messages.
+- [ ] **Do not disturb:** los campos de hora con el teclado numérico del teléfono; con la misma hora en
+      los dos aparece el error.
+- [ ] **Cuentas:** desmarcar todas muestra el error; el lector de pantalla lee la leyenda del grupo.
+- [ ] **Select de paleta:** se abre y se elige con el dedo; con TalkBack se anuncia como lista.
+- [ ] **Clear cache:** se ve el indicador circular y después el snackbar; la barra de almacenamiento baja.
+- [ ] **Sign out:** abre la alerta; atrás/Escape la cierra sin hacer nada.
+- [ ] **Ventana privada:** los ajustes funcionan en la sesión y no rompen nada si no se pueden guardar.

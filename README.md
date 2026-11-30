@@ -23,7 +23,11 @@ watched from 320 to 1600 px wide and on real devices.
   `LoadingIndicator`, smart replies as `SuggestionChip`s, a per-message `Menu` with a submenu, and a
   docked `Toolbar` composer with a growing text field and a `SplitButton` (send, schedule, send
   silently). Enter sends with a physical keyboard; on touch keyboards Enter adds a line.
-- Light and dark follow the system; every color comes from matekit's tokens.
+- **Settings** (`/settings/`, from the accounts sheet or the modal rail): theme, palette and
+  contrast for the whole app (matekit's `data-theme`, `data-palette`, `data-contrast` on `<html>`,
+  restored before the first paint), message text size, notifications, storage and sign out.
+- Light and dark follow the system unless Settings says otherwise; every color comes from matekit's
+  tokens.
 
 Pages render at build time as Server Components; only the interactive parts (navigation state,
 search, selection, dialogs, menus) are client components and hydrate in the browser.
@@ -66,6 +70,7 @@ app/
   (inbox)/inbox/[id]/page.tsx one static page per email (deep links)
   messages/layout.tsx        Direct Messages: conversation list + client chat store
   messages/[id]/page.tsx     one static page per conversation
+  settings/page.tsx          Settings (one centered column)
   articles/ groups/          "coming soon" destinations, as in Reply
 components/
   AppShell.tsx               PaneScaffold + NavigationSuite + modal rail (client)
@@ -75,6 +80,7 @@ components/
   messages/                  conversation list, conversation view, chat store
 lib/data.ts                  sample accounts and emails (fictional)
 lib/chats.ts                 sample conversations (fictional)
+lib/settings.ts              settings, storage and the pre-paint appearance script
 docs/
   matekit-findings.md        what this app found in matekit (Spanish)
   device-checklist.md        manual testing on devices (Spanish)
