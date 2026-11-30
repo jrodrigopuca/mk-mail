@@ -1,1 +1,86 @@
 # mk-mail
+
+A web port of **Reply**, the adaptive email sample from
+[Jetpack Compose samples](https://github.com/android/compose-samples/tree/main/Reply), built with
+**Next.js (App Router)** and **[@matekit/react](https://www.npmjs.com/package/@matekit/react)**, a
+React component library for Material 3 Expressive.
+
+It is the showcase app for matekit: one screen that puts the adaptive pieces together and can be
+watched from 320 to 1600 px wide and on real devices.
+
+- **Navigation:** `NavigationSuite` (a bar on phones, a rail from 600 px) plus a `ModalNavigationRail`
+  opened from the rail's menu button.
+- **List-detail:** `PaneScaffold` shows one pane under 840 px of width and two from 840. Each pane has
+  its own `TopAppBar`.
+- **Inbox:** a `List` of emails with selection and stars, a `Search` (full screen on phones, docked
+  below the bar elsewhere) and an `ExtendedFab` that collapses on scroll.
+- **Detail:** the thread as `Card`s, with a more-options `Menu` and `Snackbar`s that offer Undo.
+- **Compose:** a `Dialog` with `view="auto"` (full screen on phones), with "Schedule send" through
+  `TimePickerDialog` (scroll wheel or keyboard entry).
+- **Accounts:** a modal `BottomSheet` opened from the avatar in the search bar.
+- Light and dark follow the system; every color comes from matekit's tokens.
+
+Pages render at build time as Server Components; only the interactive parts (navigation state,
+search, selection, dialogs, menus) are client components and hydrate in the browser.
+
+## Run
+
+Requires Node 22.12 or newer and pnpm.
+
+```sh
+pnpm install
+pnpm dev          # http://localhost:3000/mk-mail/
+```
+
+## Build
+
+The app is a static export (`output: 'export'`) served under `/mk-mail/`.
+
+```sh
+pnpm typecheck    # next typegen + tsc --noEmit
+pnpm build        # writes out/, one HTML file per route and per email
+pnpm serve        # serves out/ at http://localhost:4173/mk-mail/, like GitHub Pages
+```
+
+## Deploy
+
+`.github/workflows/pages.yml` builds on every push to `main` and deploys `out/` to GitHub Pages.
+Enable it once in the repository: **Settings → Pages → Build and deployment → Source: GitHub
+Actions**. The site is then published at `https://<owner>.github.io/mk-mail/`.
+
+The base path is set in `next.config.ts` (`basePath`); change it there if the repository name
+changes.
+
+## Project layout
+
+```
+app/
+  layout.tsx                 root: styles, viewport, AppShell
+  (inbox)/layout.tsx         the inbox list pane, shared by "/" and every email
+  (inbox)/page.tsx           "/": the first email next to the list (two panes)
+  (inbox)/inbox/[id]/page.tsx one static page per email (deep links)
+  articles/ messages/ groups/ "coming soon" destinations, as in Reply
+components/
+  AppShell.tsx               PaneScaffold + NavigationSuite + modal rail (client)
+  inbox/                     list pane, selection, account sheet
+  detail/                    email detail pane (server) with small client islands
+  compose/                   compose dialog and time picker
+lib/data.ts                  sample accounts and emails (fictional)
+docs/
+  matekit-findings.md        what this app found in matekit (Spanish)
+  device-checklist.md        manual testing on devices (Spanish)
+```
+
+## Credits and license
+
+mk-mail is licensed under the [Apache License 2.0](LICENSE).
+
+- The UI and structure are ported from / inspired by the **Reply** sample of
+  [android/compose-samples](https://github.com/android/compose-samples) (Apache-2.0, Copyright The
+  Android Open Source Project). The sample data is original: fictional people on the reserved
+  `example.com` domain.
+- The four destination icons (inbox, article, chat bubble, group) are Material Symbols outlines
+  (Apache-2.0), taken from Reply's vector drawables.
+- The avatars in `public/avatars/` were made for this project.
+
+See [NOTICE](NOTICE). This project is not affiliated with or endorsed by Google.

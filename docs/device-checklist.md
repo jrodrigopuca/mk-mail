@@ -1,0 +1,71 @@
+# Checklist de pruebas en dispositivos
+
+Para el sitio publicado (`https://<owner>.github.io/mk-mail/`) o `pnpm serve` en la red local
+(`http://<ip>:4173/mk-mail/`). Marcar cada punto y anotar el dispositivo, el sistema y el navegador.
+Lo que falle va a `docs/matekit-findings.md` si es de matekit.
+
+Nada de esto se probó todavía: la verificación automática fue solo en Chromium de escritorio.
+
+## iPhone, Safari
+
+- [ ] **Zonas seguras (retrato):** la barra de navegación no queda debajo del indicador de inicio; la
+      barra de búsqueda no queda debajo de la isla/muesca.
+- [ ] **Zonas seguras (apaisado):** a los costados de la muesca no se corta el contenido ni la barra.
+- [ ] **Apaisado:** se ve la barra con destinos horizontales, dos paneles si el ancho llega a 840, y el
+      botón Compose flotante.
+- [ ] **Search:** tocar la barra abre la vista a pantalla completa; el teclado no tapa los resultados;
+      "Atrás" cierra y devuelve el foco; elegir un resultado abre el correo.
+- [ ] **Search con el teclado en pantalla:** la página no queda corrida ni con zoom al enfocar el campo
+      (Safari hace zoom en campos de menos de 16 px).
+- [ ] **Compose (pantalla completa):** con el teclado abierto se puede llegar a "Message" y a
+      "Schedule send"; "Send" sigue visible arriba; el cuerpo hace scroll.
+- [ ] **Rueda del time picker con el dedo:** se arrastra, encaja en cada valor, AM/PM cambia; no
+      desplaza la página de fondo.
+- [ ] **VoiceOver en la rueda:** cada columna se anuncia como ajustable (hora, minuto) y se cambia
+      deslizando arriba/abajo; OK confirma la hora y aparece "Send at …".
+- [ ] **Bottom sheet de cuentas:** se arrastra con el dedo desde la manija; arrastrar hacia abajo lo
+      cierra; el scroll de adentro no pelea con el arrastre.
+- [ ] **Rail modal** (en iPad o iPhone apaisado grande): se abre con el menú; arrastrar hacia el borde
+      lo cierra.
+- [ ] **Volver:** el gesto de borde (atrás) desde un correo vuelve a la lista con el scroll intacto.
+- [ ] **Claro/oscuro:** cambiar el modo del sistema con la app abierta; todo cambia sin recargar.
+- [ ] **PWA en pantalla de inicio** ("Agregar a inicio"): abre sin la barra de Safari; las zonas
+      seguras siguen bien; los enlaces internos no abren Safari. (No hay manifest ni ícono propio
+      todavía: el ícono será una captura; anotarlo si molesta.)
+
+## Android, Chrome
+
+- [ ] **Barra de gestos / botones del sistema:** la barra de navegación de la app no queda debajo.
+- [ ] **Botón Atrás del sistema:** desde un correo vuelve a la lista; con el diálogo de redacción
+      abierto lo cierra (y aparece "Draft discarded · Undo" si había texto); con el bottom sheet
+      abierto lo cierra.
+- [ ] **Search y teclado:** el teclado no tapa los resultados; la tecla de acción del teclado dice
+      "Buscar".
+- [ ] **Compose con el teclado:** el campo enfocado queda visible al escribir (el viewport se achica).
+- [ ] **Rueda del time picker con el dedo** (igual que en iPhone).
+- [ ] **TalkBack en la rueda:** se anuncia el valor y se cambia con los gestos de ajuste.
+- [ ] **TalkBack en la lista:** cada correo se lee con remitente, asunto y vista previa; el botón del
+      avatar se anuncia como "Select email from …" con estado presionado/no presionado.
+- [ ] **Arrastre del bottom sheet** y del rail modal.
+- [ ] **Instalar como app** (si Chrome lo ofrece): anotar si no lo ofrece (falta manifest).
+
+## Tablet (iPad y/o Android)
+
+- [ ] **Retrato (~768–834 px):** rail a la izquierda y **un** panel (menos de 840); al abrir un
+      correo aparece el botón Atrás.
+- [ ] **Apaisado (≥ 1024 px):** rail y **dos** paneles; sin botón Atrás; el correo abierto se marca en
+      la lista.
+- [ ] **Rotar con un correo abierto:** al pasar de uno a dos paneles y de vuelta, el correo y el scroll
+      de la lista se mantienen.
+- [ ] **Teclado físico:** Tab recorre rail, búsqueda, lista y detalle; anotar el orden del avatar de
+      cuentas y la búsqueda (hallazgo 1).
+- [ ] **Puntero (trackpad):** hover en ítems de la lista, menú de más opciones, tooltips si los hay.
+- [ ] **Split view / Stage Manager:** achicar la ventana y ver el cambio a barra y a un panel.
+
+## En cualquier dispositivo
+
+- [ ] Abrir un enlace profundo (`/mk-mail/inbox/4/`) directo: carga el correo, sin 404.
+- [ ] Recargar en `/mk-mail/groups/`: carga "Coming soon".
+- [ ] Estrella y selección responden al primer toque (no hace falta doble toque).
+- [ ] Snackbar de "Archive": aparece por encima de la barra de navegación, "Undo" vuelve al correo.
+- [ ] Texto grande del sistema (accesibilidad): nada se superpone en la lista ni en el diálogo.

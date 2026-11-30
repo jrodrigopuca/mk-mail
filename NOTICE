@@ -1,0 +1,15 @@
+mk-mail
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes work derived from third-party software:
+
+- Reply sample, android/compose-samples (https://github.com/android/compose-samples/tree/main/Reply)
+  Copyright 2022 The Android Open Source Project
+  Licensed under the Apache License, Version 2.0.
+  mk-mail ports and adapts its user interface and structure (screens, navigation, layout and
+  behavior) to the web. The sample data in mk-mail is original and not taken from Reply.
+
+- Material Symbols icons (inbox, article, chat_bubble_outline, group), as shipped in Reply's
+  vector drawables. Copyright Google LLC. Licensed under the Apache License, Version 2.0.
+
+The @matekit/react package (a dependency, not bundled in this repository) carries its own NOTICE.
