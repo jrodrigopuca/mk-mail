@@ -110,7 +110,9 @@ export function ComposeDialog({ open, initial, headline, onClose, onDiscard, onS
               <TextField variant="outlined" className="compose-field">
                 <TextFieldLabel>Message</TextFieldLabel>
                 <TextFieldTextarea
-                  rows={8}
+                  // Starts compact (a phone in landscape with the keyboard leaves ~170 px) and grows.
+                  rows={3}
+                  maxRows={10}
                   value={draft.body}
                   onChange={set('body')}
                   data-autofocus={initial.to ? true : undefined}

@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0)
 
-> **Estado con 0.2.0 (2026-11-30).** mk-mail usa `@matekit/react@0.2.0`. Los números entre
+> **Estado con 0.3.0 (2026-12-02).** mk-mail usa `@matekit/react@0.3.0`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -32,10 +32,22 @@
 > | 24 Grupo de casillas [M25] | **Resuelto en 0.2.0** | `CheckboxGroup` + `CheckboxGroupLabel` + `CheckboxGroupSupporting`; se fue el `aria-invalid` inválido en el fieldset |
 > | 25 TimeInput compacto [M26] | Rechazado (receta "Compact rows") | Las horas de "Do not disturb" son ahora filas de lista que abren el time picker |
 > | 26 Playwright y Switch [M27] | **Resuelto en 0.2.0** | Las pruebas de mk-mail son scripts locales; ya no hace falta `force` |
-> | M28 atributo `hidden`, M29 error de RadioGroup | Planeados en matekit | mk-mail no los necesita hoy |
-> | 27–29 | Nuevos (0.2.0) | Abajo |
-> | 30–33 (Articles) | Nuevos (0.2.0) | Abajo; el 30 son los requisitos del Carousel |
-> | 34–38 (Groups) | Nuevos (0.2.0) | Abajo; el 36 fue un error de mk-mail, ya corregido |
+> | M28 atributo `hidden` | **Resuelto en 0.3.0** | mk-mail no lo usa (renderiza condicionalmente) |
+> | M29 error/ayuda de RadioGroup | **Resuelto en 0.3.0** | `RadioGroupSupporting` en las notificaciones de un grupo ("Applies to this group only" / el aviso de silenciado) |
+> | 27 ListItemCheckbox tapado [M30] | **Resuelto en 0.3.0** | La marca tiene su propio apilado; el avatar de mk-mail sigue con grid (funciona igual, no hizo falta volver) |
+> | 28 Elegido = actual [M31] | **Resuelto en 0.3.0** | 1440, paleta base: elegidos `rgb(234,221,255)` (primary-container, texto primario) y abierto `rgb(232,222,248)` (secondary-container); se distinguen por la marca y el color del texto, no tanto por el fondo (lo advierte el CHANGELOG) |
+> | 29 Toolbar, una parada por lado [M32] | Resuelto (doc 0.3.0) | Receta "In a toolbar" de SplitButton |
+> | Composer: el campo no llenaba la toolbar [M33] | **Resuelto en 0.3.0** | Se borró `.composer-field { flex: 1 }`: a 390 la toolbar mide 390 y el campo 183 (adjuntar 40 + campo + split 111 + márgenes); a 1440, 892 y 685 |
+> | Dialog a pantalla completa en ventana muy baja [M34] | **Resuelto en 0.3.0** | Prueba del dueño en Android. El mensaje arranca con `rows={3}` y crece hasta `maxRows={10}`; a 844×170, al enfocar "Message" el encabezado se va (top −56) y la etiqueta queda visible (top 65) |
+> | 30 Carousel | Abierto (ítem 29 del plan) | Requisitos abajo |
+> | 31 Altura colapsada del TopAppBar [M36] | **Resuelto en 0.3.0** | `var(--mk-top-app-bar-collapsed-height, 0px)` (vale 64px en el panel del artículo); la barra de progreso queda pegada debajo a 390 (top 64) y a 1440 (88 = 24 del panel + 64) |
+> | 32 Progreso con el scroll [M37] | **Resuelto en 0.3.0** | `<LinearProgressIndicator timeline="scroll" />` decorativo: sin estado ni `onScroll`; `animation-timeline: scroll()` aplicado |
+> | 33 Título de la tarjeta [M38] | Resuelto (receta 0.3.0) | Clase `.article-title` con los tokens de Title Medium, como el ejemplo "A stronger title in the content" |
+> | 34 Espacio del FAB de la barra [M39] | **Resuelto en 0.3.0** | Se borró el relleno a mano; con `--mk-navigation-suite-fab-inset` (88px) el último ítem del inbox y de la grilla de grupos termina 16 px arriba del FAB a 390×844 (692 vs 708) |
+> | 35 FabMenu en el rail [M40] | **Resuelto en 0.3.0** | Se abre debajo y alineado al inicio |
+> | 36 DialogSupporting fuera de lugar [M41] | **Resuelto en 0.3.0** | Aviso `MK_PART_MISPLACED`; mk-mail ya estaba corregido (ningún aviso en desarrollo) |
+> | 37 Panel de apoyo en el teléfono [M42] | Resuelto (doc 0.3.0) | Receta "Reaching the supporting pane on a phone": una URL por panel, lo que hace mk-mail |
+> | 38 Toggle con texto que cambia [M43] | Resuelto (doc 0.3.0) | Receta "Toggle whose text changes": lo que hace mk-mail |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -308,7 +320,7 @@ su app con Playwright (matekit también lo usa); `click({ force: true })` lo res
 
 ## Al actualizar a 0.2.0 (2026-11-30)
 
-### 27. ListItemCheckbox: un hijo posicionado tapa la marca
+### 27. ListItemCheckbox: un hijo posicionado tapa la marca — RESUELTO en 0.3.0
 
 - **Qué:** el avatar de mk-mail apilaba iniciales y foto con `position: relative`/`absolute`. Dentro de
   `ListItemCheckbox`, el contenido y la marca comparten la celda de la grilla y la marca no tiene
@@ -321,7 +333,7 @@ su app con Playwright (matekit también lo usa); `click({ force: true })` lo res
 - **Sugerencia:** `position: relative; z-index: 1` en `.mk-list-item-checkbox-check`, o documentar que el
   contenido no debe estar posicionado.
 
-### 28. Elegido y actual se ven igual en la lista
+### 28. Elegido y actual se ven igual en la lista — RESUELTO en 0.3.0
 
 Un ítem marcado con `ListItemCheckbox` y el ítem `current` (el correo abierto en el detalle) usan el
 mismo `secondary-container`. Con dos paneles no se distingue el correo abierto de los elegidos salvo
@@ -329,7 +341,7 @@ por la marca del avatar (captura 1440, el primer correo es el actual y los dos s
 elegidos). Reply usa `primaryContainer` para los elegidos y `secondaryContainer` para el abierto. Abierto;
 sin rodeo.
 
-### 29. Toolbar: una parada por lado, no por botón
+### 29. Toolbar: una parada por lado, no por botón — RESUELTO (doc 0.3.0)
 
 Con 0.2.0, desde el campo Tab llega a Send; "More send options" (el otro botón del `SplitButton`, del
 mismo lado) se alcanza con → desde Send, y Tab sale de la toolbar. Es lo que dice el CHANGELOG (una
@@ -375,7 +387,7 @@ Verificado en Chromium headless a 390, 840 y 1440, claro y oscuro.
 - **Evidencia:** capturas `featured-390.png` y `featured-1440.png` (ítems iguales, sin keylines); a
   1440 los tres ítems casi entran y el desplazamiento es de 24 px.
 
-### 31. TopAppBar: la altura colapsada no es una variable
+### 31. TopAppBar: la altura colapsada no es una variable — RESUELTO en 0.3.0
 
 La barra de progreso de lectura va `sticky` justo debajo de la barra colapsada de un `TopAppBar
 size="md"`. Esa altura (64 px) no se expone, así que está escrita en `app/app.css` (`.reading-progress`;
@@ -383,13 +395,13 @@ size="md"`. Esa altura (64 px) no se expone, así que está escrita en `app/app.
 (`--mk-top-app-bar-collapsed-height`, o la altura actual mientras colapsa) o un lugar para "contenido
 debajo de la barra" (como `ToolbarDock`, pero arriba).
 
-### 32. LinearProgressIndicator no puede seguir el desplazamiento con CSS
+### 32. LinearProgressIndicator no puede seguir el desplazamiento con CSS — RESUELTO en 0.3.0
 
 El progreso de lectura se calcula en `onScroll` y se pasa como `value` (un render por evento). Con un
 modo `timeline` (una `animation-timeline: scroll()` sobre su relleno) sería CSS puro y saldría del
 servidor sin JavaScript. Menor; anotado por si el Carousel suma timelines de desplazamiento.
 
-### 33. El título de una tarjeta en `CardContent` es Body Large
+### 33. El título de una tarjeta en `CardContent` es Body Large — RESUELTO (doc 0.3.0)
 
 `CardHeadline` dentro de `CardContent` toma Body Large (el kit), así que en una grilla de artículos el
 título pesa lo mismo que el resumen. Para tarjetas de contenido editorial convendría poder pedir el
@@ -401,7 +413,7 @@ Hallazgos al construir `/groups/` con `ButtonGroup`, `Card`, `Badge`, `Button` t
 variant="supporting"`, `SideSheet`, `FabMenu`, `RadioGroup`, `Switch`, `RichTooltip`, `Menu` con
 `MenuSub` y un `Dialog` de alerta. Verificado en Chromium headless a 390, 840 y 1440, claro y oscuro.
 
-### 34. El final del contenido queda debajo del NavigationSuiteBarFab
+### 34. El final del contenido queda debajo del NavigationSuiteBarFab — RESUELTO en 0.3.0
 
 - **Qué:** los paneles quedan arriba de la barra, pero nada aparta el final de su contenido del FAB
   de la barra: desplazado hasta el fondo, el botón "Join" de la última tarjeta seguía debajo del FAB.
@@ -414,7 +426,7 @@ variant="supporting"`, `SideSheet`, `FabMenu`, `RadioGroup`, `Switch`, `RichTool
   que `PaneScaffold` agregue ese espacio al final de cada panel mientras hay un `NavigationSuiteBarFab`
   (Compose lo deja a la app, pero acá el scaffold ya reserva la zona segura del final).
 
-### 35. FabMenu en el encabezado del rail: se abre hacia abajo y alineado al final
+### 35. FabMenu en el encabezado del rail: se abre hacia abajo y alineado al final — RESUELTO en 0.3.0
 
 Con el rail, la acción de Groups es un `FabMenu` en `NavigationSuiteHeader`. Al abrirlo, la columna
 aparece **debajo** del FAB (no entra arriba), encima del rail y del contenido, y los ítems quedan
@@ -423,21 +435,21 @@ si el FAB estuviera en la esquina inferior derecha. Captura `1440-fabmenu.png`. 
 bien. Falta la guía (¿un `FabMenu` va en el rail?) o una alineación al inicio cuando el FAB está al
 inicio. Sin rodeo.
 
-### 36. DialogSupporting fuera de DialogContent: sin márgenes y sin aviso (error mío)
+### 36. DialogSupporting fuera de DialogContent: sin márgenes y sin aviso (error mío) — RESUELTO en 0.3.0
 
 En Settings y Groups puse `DialogSupporting` como hijo directo del `Dialog`: el texto quedó pegado al
 borde del diálogo (relleno 0). La doc dice que va dentro de `DialogContent`; lo corregí en los dos
 lugares. matekit avisa en desarrollo otros usos (`MK_*`) pero no este, que es fácil de cometer porque
 `DialogHeadline` sí va directo. Sugerencia: un aviso en desarrollo, o márgenes propios.
 
-### 37. Doc: cómo llegar al panel de apoyo en un teléfono
+### 37. Doc: cómo llegar al panel de apoyo en un teléfono — RESUELTO (doc 0.3.0)
 
 Por debajo de 840 el scaffold muestra un solo panel (el `pane`). mk-mail le da al panel de apoyo su
 propia URL (`/groups/<id>/about/`), con un botón "Details" que se oculta desde 840 y un "atrás" en el
 apoyo; así cambia `pane` y el atrás del navegador funciona. ADR-0030 descarta el `SideSheet` standard
 como panel, pero la doc no muestra esta receta (Compose la resuelve con su navegador de paneles).
 
-### 38. Doc: Button toggle con texto que cambia
+### 38. Doc: Button toggle con texto que cambia — RESUELTO (doc 0.3.0)
 
 "Join" → "Joined" es un `Button` toggle (`selected`) cuyo texto cambia. Para que el nombre contenga el
 texto visible (WCAG 2.5.3) y diga de qué grupo es, se agregó el nombre del grupo con `VisuallyHidden`

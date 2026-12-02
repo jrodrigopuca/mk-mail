@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
 import {
   ArrowBackIcon,
   IconButton,
@@ -27,12 +26,11 @@ import { SaveButton } from './SaveButton'
 /**
  * An article: a medium top app bar (the title wraps, then collapses to one line while reading),
  * back, share and save; the cover, the author, the body in a readable column (Body Large, scaled by
- * Settings > Reading > Text size) and related articles. Client component for the reading progress
- * and the share action; the text itself is in the build's HTML.
+ * Settings > Reading > Text size) and related articles. Client component for the share action; the
+ * text and the reading progress (CSS only) are in the build's HTML.
  */
 export function ArticleReader({ article, related }: { article: Article; related: Article[] }) {
   const snackbar = useSnackbar()
-  const [progress, setProgress] = useState(0)
 
   const share = async () => {
     const url = window.location.href
@@ -53,11 +51,6 @@ export function ArticleReader({ article, related }: { article: Article; related:
       // matekit's landmark recipe: a named section; the scaffold's only pane is the main.
       render={<section aria-labelledby="article-title" />}
       role="main"
-      onScroll={(e) => {
-        const el = e.currentTarget
-        const max = el.scrollHeight - el.clientHeight
-        setProgress(max > 0 ? Math.min(1, el.scrollTop / max) : 1)
-      }}
     >
       <TopAppBar size="md">
         <TopAppBarLeading>
@@ -78,10 +71,10 @@ export function ArticleReader({ article, related }: { article: Article; related:
         </TopAppBarActions>
       </TopAppBar>
 
-      {/* Reading progress, stuck under the collapsed bar. matekit finding: the collapsed height of
-          a medium TopAppBar (64 px) is not exposed as a variable, so it is written here. */}
+      {/* Reading progress under the collapsed bar: matekit 0.3.0 follows the pane's scroll with CSS
+          (animation-timeline), decorative, no state or scroll listener. */}
       <div className="reading-progress">
-        <LinearProgressIndicator label="Reading progress" value={progress} />
+        <LinearProgressIndicator timeline="scroll" />
       </div>
 
       <article className="reader" aria-labelledby="article-title">

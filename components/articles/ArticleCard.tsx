@@ -32,7 +32,7 @@ export function ArticleCard({ article, variant = 'outlined', level = 3 }: { arti
         <CardSubhead className="article-meta">
           {article.topic} · {article.minutes} min read
         </CardSubhead>
-        <CardHeadline level={level}>
+        <CardHeadline level={level} className="article-title">
           <CardPrimaryAction render={<Link href={articleHref(article.slug)} />}>{article.title}</CardPrimaryAction>
         </CardHeadline>
         <p className="article-summary">{article.summary}</p>

@@ -31,6 +31,7 @@ import {
   RadioButton,
   RadioGroup,
   RadioGroupLabel,
+  RadioGroupSupporting,
   RichTooltip,
   RichTooltipContent,
   RichTooltipSubhead,
@@ -142,6 +143,9 @@ export function GroupDetailsPane({ group, isCurrent }: { group: Group; isCurrent
                 <RadioButton value="all">Every post</RadioButton>
                 <RadioButton value="highlights">Highlights</RadioButton>
                 <RadioButton value="none">Off</RadioButton>
+                <RadioGroupSupporting>
+                  {muted ? 'Muted: no notifications until you turn mute off.' : 'Applies to this group only.'}
+                </RadioGroupSupporting>
               </RadioGroup>
               <RichTooltip>
                 <RichTooltipTrigger>

@@ -73,7 +73,8 @@ body {
 
 .email-list {
   padding-inline: var(--md-sys-space-200);
-  padding-block-end: var(--md-sys-space-200);
+  /* Same as .groups: the pane reserves the bar FAB's room (matekit 0.3.0). */
+  padding-block-end: calc(var(--md-sys-space-200) - min(var(--mk-navigation-suite-fab-inset, 0px), var(--md-sys-space-200)));
   box-sizing: border-box;
 }
 
@@ -377,11 +378,6 @@ body {
   align-items: flex-end;
 }
 
-.composer-field {
-  flex: 1;
-  min-inline-size: 0;
-}
-
 .composer-field textarea {
   resize: none;
   overflow-y: auto;
@@ -503,6 +499,16 @@ body {
 
 .article-card {
   --mk-card-content-gap: var(--md-sys-space-100);
+}
+
+/* matekit's "A stronger title in the content" recipe (0.3.0 docs): Title Medium on the headline
+   (in CardContent it is Body Large, as in the kit). */
+.article-title {
+  font-family: var(--md-sys-typescale-title-medium-font);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
 }
 
 .article-meta {
@@ -680,9 +686,10 @@ body {
 }
 
 /* --- Article page --- */
+/* Right under the collapsed bar: the height matekit publishes on the pane (0.3.0). */
 .reading-progress {
   position: sticky;
-  inset-block-start: 64px;
+  inset-block-start: var(--mk-top-app-bar-collapsed-height, 0px);
   z-index: 1;
 }
 
@@ -763,7 +770,10 @@ body {
   inline-size: 100%;
   max-inline-size: 80rem;
   margin-inline: auto;
-  padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-500);
+  padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--_end-room);
+  /* With the bar's FAB the pane already ends with its room (matekit 0.3.0): no extra padding, so
+     the last card ends 16 px above the FAB; without it, a little air at the end. */
+  --_end-room: calc(var(--md-sys-space-300) - min(var(--mk-navigation-suite-fab-inset, 0px), var(--md-sys-space-300)));
 }
 
 .groups-switch {
@@ -841,11 +851,3 @@ body {
   gap: var(--md-sys-space-100);
 }
 
-/* matekit finding (34): the panes sit above the bar but nothing keeps the end of their content
-   clear of the NavigationSuiteBarFab, so the last card's button stayed under the FAB. The suite's
-   --mk-navigation-suite-bottom-inset counts the bar (64) plus the FAB and its gap; minus the bar is
-   the FAB's clearance (0 as a rail). */
-.groups,
-.email-list {
-  padding-block-end: max(var(--md-sys-space-300), calc(var(--mk-navigation-suite-bottom-inset, 0px) - 64px + var(--md-sys-space-200)));
-}
