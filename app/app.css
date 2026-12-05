@@ -524,8 +524,7 @@ body {
   justify-content: space-between;
 }
 
-.article-author,
-.featured-author {
+.article-author {
   display: inline-flex;
   align-items: center;
   gap: var(--md-sys-space-100);
@@ -607,66 +606,47 @@ body {
   background: var(--_c);
 }
 
-/* --- Featured strip (carousel approximation) --- */
+/* --- Featured: matekit's Carousel, hero layout (0.4.0) --- */
+/* The carousel brings its own 16 px at each side (Compose's content padding): it spans the feed's
+   padding, and the heading row puts it back. */
 .featured {
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-sys-space-100);
+  --mk-carousel-item-height: 15rem;
+  margin-inline: calc(-1 * var(--md-sys-space-200));
 }
 
 .featured-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-inline: var(--md-sys-space-200) var(--md-sys-space-100);
 }
 
 .featured-controls {
   display: flex;
 }
 
-.featured-track {
-  display: flex;
-  gap: var(--md-sys-space-150);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-
-.featured-item {
-  flex: 0 0 min(85%, 26rem);
-  scroll-snap-align: start;
-}
-
-.featured-link {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  color: inherit;
-  text-decoration: none;
-  outline-offset: 2px;
-}
-
-.featured-link:focus-visible {
-  outline: 3px solid var(--md-sys-color-secondary);
-}
-
+/* The link covers the item (matekit sizes it); the cover art fills it. */
 .featured-link .cover {
-  aspect-ratio: 4 / 3;
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  block-size: 100%;
 }
 
+/* A surface panel under the text, so it reads on any cover (On Surface and Primary on a surface). */
 .featured-text {
-  position: absolute;
-  inset: auto 0 0;
   display: flex;
   flex-direction: column;
-  gap: var(--md-sys-space-50);
-  padding: var(--md-sys-space-200);
+  gap: var(--md-sys-space-25);
+  padding: var(--md-sys-space-100) var(--md-sys-space-150);
+  border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-surface-container-lowest);
+}
+
+.featured-topic,
+.featured-headline {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .featured-topic {
@@ -677,12 +657,6 @@ body {
 
 .featured-headline {
   color: var(--md-sys-color-on-surface);
-  font: var(--md-sys-typescale-title-large-weight) var(--md-sys-typescale-title-large-size) / var(--md-sys-typescale-title-large-line-height)
-    var(--md-sys-typescale-title-large-font);
-}
-
-.rtl-flip:dir(rtl) {
-  transform: scaleX(-1);
 }
 
 /* --- Article page --- */

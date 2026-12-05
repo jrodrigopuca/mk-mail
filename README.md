@@ -25,7 +25,7 @@ watched from 320 to 1600 px wide and on real devices.
   silently). Enter sends with a physical keyboard; on touch keyboards Enter adds a line.
 - **Articles:** `TabNav` feeds (For you, Following, Saved: one static page each), topic
   `FilterChip`s (client state: in a static export the query string only exists in the browser), a
-  "Featured" strip that approximates a carousel with scroll snapping, article `Card`s with abstract
+  "Featured" `Carousel` in the hero layout, article `Card`s with abstract
   cover art made of matekit's Expressive `Shape`s (no photos), and article pages with a medium
   `TopAppBar`, reading progress and related articles.
 - **Groups:** a `ButtonGroup` filter (Joined / Discover), group `Card`s with stacked member avatars,
@@ -43,7 +43,7 @@ search, selection, dialogs, menus) are client components and hydrate in the brow
 
 ## Run
 
-Requires Node 22.12 or newer and pnpm.
+Requires Node 26 or newer and pnpm.
 
 ```sh
 pnpm install

@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0)
 
-> **Estado con 0.3.0 (2026-12-02).** mk-mail usa `@matekit/react@0.3.0`. Los números entre
+> **Estado con 0.4.0 (2026-12-05).** mk-mail usa `@matekit/react@0.4.0`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -39,7 +39,7 @@
 > | 29 Toolbar, una parada por lado [M32] | Resuelto (doc 0.3.0) | Receta "In a toolbar" de SplitButton |
 > | Composer: el campo no llenaba la toolbar [M33] | **Resuelto en 0.3.0** | Se borró `.composer-field { flex: 1 }`: a 390 la toolbar mide 390 y el campo 183 (adjuntar 40 + campo + split 111 + márgenes); a 1440, 892 y 685 |
 > | Dialog a pantalla completa en ventana muy baja [M34] | **Resuelto en 0.3.0** | Prueba del dueño en Android. El mensaje arranca con `rows={3}` y crece hasta `maxRows={10}`; a 844×170, al enfocar "Message" el encabezado se va (top −56) y la etiqueta queda visible (top 65) |
-> | 30 Carousel | Abierto (ítem 29 del plan) | Requisitos abajo |
+> | 30 Carousel | **Resuelto en 0.4.0** | `FeaturedStrip` es `<Carousel layout="hero">` con `CarouselPrevious`/`CarouselNext` y un enlace por ítem; se borraron la fila con `scroll-snap`, el estado de los botones y `.rtl-flip`. A 390: el grande de 310 y el chico recortado a la derecha (foco 1 y 0,1), "Next item" lleva al segundo; la fila es una parada de Tab y la flecha derecha pasa al siguiente artículo; a 1440 los tres grandes. Sin desborde horizontal ni avisos |
 > | 31 Altura colapsada del TopAppBar [M36] | **Resuelto en 0.3.0** | `var(--mk-top-app-bar-collapsed-height, 0px)` (vale 64px en el panel del artículo); la barra de progreso queda pegada debajo a 390 (top 64) y a 1440 (88 = 24 del panel + 64) |
 > | 32 Progreso con el scroll [M37] | **Resuelto en 0.3.0** | `<LinearProgressIndicator timeline="scroll" />` decorativo: sin estado ni `onScroll`; `animation-timeline: scroll()` aplicado |
 > | 33 Título de la tarjeta [M38] | Resuelto (receta 0.3.0) | Clase `.article-title` con los tokens de Title Medium, como el ejemplo "A stronger title in the content" |

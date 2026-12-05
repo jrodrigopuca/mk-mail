@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@matekit/react':
-        specifier: 0.3.0
-        version: 0.3.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.4.0
+        version: 0.4.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -201,9 +201,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@matekit/react@0.3.0':
-    resolution: {integrity: sha512-j6lAbmzWf8Z0y1wTjDWk7YPpYsS9iYKIMd7BRapzUlW1qTaqglvZg9fbjSQANZQKpYvEFQhIXp6sFXIRTCBAtQ==}
-    engines: {node: '>=22.12'}
+  '@matekit/react@0.4.0':
+    resolution: {integrity: sha512-xL0G5QC0DJxVP8SjysCccmd94QZV/bXmBuV9gl9S31kLy9maUqhIFrielgPponnMyHn+Mw9Nwwt8tue0EIbB9g==}
+    engines: {node: '>=26'}
     peerDependencies:
       '@types/react': ^19.0.0
       react: ^19.0.0
@@ -620,7 +620,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
-  '@matekit/react@0.3.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@matekit/react@0.4.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
