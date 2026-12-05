@@ -48,6 +48,8 @@
 > | 36 DialogSupporting fuera de lugar [M41] | **Resuelto en 0.3.0** | Aviso `MK_PART_MISPLACED`; mk-mail ya estaba corregido (ningún aviso en desarrollo) |
 > | 37 Panel de apoyo en el teléfono [M42] | Resuelto (doc 0.3.0) | Receta "Reaching the supporting pane on a phone": una URL por panel, lo que hace mk-mail |
 > | 38 Toggle con texto que cambia [M43] | Resuelto (doc 0.3.0) | Receta "Toggle whose text changes": lo que hace mk-mail |
+> | 39 DateInput sin lugar para un ícono al final | Abierto | El botón de calendario va al lado del campo (`.event-date`) |
+> | 40 Tipos de `Temporal` en la app | Abierto (doc) | `"esnext.temporal"` en `lib` del `tsconfig.json` |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -455,6 +457,40 @@ como panel, pero la doc no muestra esta receta (Compose la resuelve con su naveg
 texto visible (WCAG 2.5.3) y diga de qué grupo es, se agregó el nombre del grupo con `VisuallyHidden`
 dentro del botón. La doc del toggle no dice si el texto debe quedar fijo (lo que recomienda APG para
 `aria-pressed`) o puede cambiar.
+
+## Groups: New event con el date picker (0.4.0, 2026-12-05)
+
+"New event" del menú del FAB abre `components/groups/EventDialog.tsx`: un `Dialog view="auto"` con
+título, grupo (`Select`) y fecha (`DateInput` con `min` de hoy, `required`), y un botón que abre el
+`DatePickerDialog` con los dos modos (calendario y texto). Verificado en Chromium headless a 390 y
+1440, `en-US`: una fecha pasada ("1/5/26" → "01/05/2026") muestra "Enter a date from 12/05/2026 to
+12/31/2100" y el formulario no se envía; el calendario abre en el mes de hoy, con los días anteriores
+deshabilitados; el 20 elegido llega al campo como "12/20/2026" y "Create" muestra el snackbar
+`"Night walk" added to Coast crew on Sun, Dec 20`. Sin desborde horizontal ni avisos `MK_*`.
+
+### 39. `DateInput` no tiene lugar para un ícono al final
+
+- **Qué:** el patrón de Compose para una fecha en un formulario es un `OutlinedTextField` con un ícono
+  de calendario al final que abre el `DatePickerDialog`. El `TextField` de matekit tiene
+  `TextFieldTrailing`, pero `DateInput` solo acepta `DateInputLabel` y `DateInputSupporting`, así que
+  el botón no puede ir dentro del campo.
+- **Rodeo:** el `IconButton` va al lado del campo, en una fila flex (`.event-date` en `app/app.css`),
+  con 4 px arriba para centrarlo con los 56 px del campo y no con el texto de ayuda.
+- **Pedido:** una parte `DateInputTrailing` (o aceptar un `IconButton` como hijo) que se ubique como el
+  ícono final del `TextField`, con el foco y el estado de error del campo.
+
+### 40. Los tipos de `Temporal` no vienen con el paquete
+
+- **Qué:** para usar `Temporal` en la app (hoy, con `Temporal.Now.plainDateISO()`, como el ejemplo
+  "DateInputInAForm" de la documentación), TypeScript necesita la librería `esnext.temporal`. mk-mail
+  tenía `lib: ["dom", "dom.iterable", "es2023"]` y daba `Cannot find name 'Temporal'`. Con
+  `skipLibCheck`, el tipo de retorno de `dateValueToPlainDate` (`Temporal.PlainDate`) tampoco se
+  resuelve, sin ningún error.
+- **Rodeo:** `"esnext.temporal"` en `lib` de `tsconfig.json`.
+- **Pedido (doc):** que el README y la página del date picker digan que los tipos de `Temporal` se
+  activan con `"esnext.temporal"` en `lib`, o con `target: "esnext"`.
+- **Nota que no es de matekit:** después de cambiar `lib`, el `tsc` incremental de TypeScript 7.0.2
+  siguió dando el mismo error hasta borrar `tsconfig.tsbuildinfo`.
 
 ## Lo que anduvo bien (para no perderlo)
 

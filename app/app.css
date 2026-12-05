@@ -161,6 +161,24 @@ body {
   inline-size: 100%;
 }
 
+/* --- New event dialog --- */
+/* The date field and the calendar button beside it: matekit's DateInput has no trailing slot. The
+   button lines up with the 56 px field, not with its supporting text. */
+.event-date {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--md-sys-space-100);
+}
+
+.event-date > .mk-date-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.event-date > .mk-icon-button {
+  margin-block-start: var(--md-sys-space-50);
+}
+
 /* --- Coming soon --- */
 .coming-soon {
   display: flex;

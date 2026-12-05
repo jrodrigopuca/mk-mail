@@ -31,7 +31,8 @@ watched from 320 to 1600 px wide and on real devices.
 - **Groups:** a `ButtonGroup` filter (Joined / Discover), group `Card`s with stacked member avatars,
   unread `Badge`s and a join toggle, and group pages with `PaneScaffold variant="supporting"` (posts
   as the main pane, details as the supporting one, its own URL on phones). The section's primary
-  action is a `FabMenu` (New group, New event, Invite people in a modal `SideSheet`).
+  action is a `FabMenu` (New group; New event, a form with a `DateInput` and the `DatePickerDialog`;
+  Invite people in a modal `SideSheet`).
 - **Settings** (`/settings/`, from the accounts sheet or the modal rail): theme, palette and
   contrast for the whole app (matekit's `data-theme`, `data-palette`, `data-contrast` on `<html>`,
   restored before the first paint), message text size, notifications, storage and sign out.

@@ -30,6 +30,7 @@ import { ComposeProvider, useCompose } from './compose/ComposeProvider'
 import { ComposeFabState, useComposeFab } from './inbox/ComposeFabState'
 import { DESTINATIONS } from './destinations'
 import { GroupsFabMenu } from './groups/GroupsFabMenu'
+import { EventDialog } from './groups/EventDialog'
 import { InviteSheet } from './groups/InviteSheet'
 import { RouteSignal } from './RouteSignal'
 
@@ -60,6 +61,7 @@ function Frame({ children }: { children: ReactNode }) {
   const { openCompose } = useCompose()
   const [railOpen, setRailOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
+  const [eventOpen, setEventOpen] = useState(false)
 
   // Inbox and Direct Messages are list-detail; "/inbox/<id>/" and "/messages/<id>/" look at the detail.
   const listDetail = DESTINATIONS[0]!.matches(pathname) || pathname.startsWith('/messages')
@@ -71,19 +73,20 @@ function Frame({ children }: { children: ReactNode }) {
     <>
       {listDetail ? (
         <PaneScaffold pane={pane}>
-          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} />
+          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} onNewEvent={() => setEventOpen(true)} />
           {children}
         </PaneScaffold>
       ) : (
         // Single-pane screens (Articles, Settings, the groups grid) fill the width (matekit 0.1.1); a
         // group page adds the supporting pane.
         <PaneScaffold variant="supporting" pane={groupPane}>
-          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} />
+          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} onNewEvent={() => setEventOpen(true)} />
           {children}
         </PaneScaffold>
       )}
 
       <InviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      <EventDialog open={eventOpen} onClose={() => setEventOpen(false)} />
 
       {/* Reply's modal navigation drawer, opened from the rail's menu button. matekit has no
           drawer; its equivalent is the modal (expanded) rail, like Compose's ModalWideNavigationRail. */}
@@ -128,9 +131,10 @@ interface NavigationProps {
   onMenu: () => void
   onCompose: () => void
   onInvite: () => void
+  onNewEvent: () => void
 }
 
-function Navigation({ pathname, onMenu, onCompose, onInvite }: NavigationProps) {
+function Navigation({ pathname, onMenu, onCompose, onInvite, onNewEvent }: NavigationProps) {
   const { atTop } = useComposeFab()
   const inInbox = DESTINATIONS[0]!.matches(pathname)
   // Each section has its primary action: Compose in mail, the FAB menu in Groups (rail header and
@@ -148,7 +152,7 @@ function Navigation({ pathname, onMenu, onCompose, onInvite }: NavigationProps) 
           <MenuIcon />
         </IconButton>
         {inGroups ? (
-          <GroupsFabMenu onInvite={onInvite} />
+          <GroupsFabMenu onInvite={onInvite} onNewEvent={onNewEvent} />
         ) : (
           <Fab label="Compose" color="tertiary-container" onClick={onCompose}>
             <EditIcon />
@@ -157,7 +161,7 @@ function Navigation({ pathname, onMenu, onCompose, onInvite }: NavigationProps) 
       </NavigationSuiteHeader>
       {inGroups && (
         <NavigationSuiteBarFab>
-          <GroupsFabMenu onInvite={onInvite} />
+          <GroupsFabMenu onInvite={onInvite} onNewEvent={onNewEvent} />
         </NavigationSuiteBarFab>
       )}
       {/* Reply's extended FAB, only in the inbox and only with the bar; it collapses once the list

@@ -7,7 +7,7 @@ import { AddIcon, FabMenu, FabMenuContent, FabMenuItem, FabMenuTrigger, GroupIco
  * where the section's FAB goes: in the NavigationSuiteBarFab with the bar, in the
  * NavigationSuiteHeader with the rail (instead of Compose, which belongs to mail).
  */
-export function GroupsFabMenu({ onInvite, size }: { onInvite: () => void; size?: 'sm' | 'md' }) {
+export function GroupsFabMenu({ onInvite, onNewEvent, size }: { onInvite: () => void; onNewEvent: () => void; size?: 'sm' | 'md' }) {
   const snackbar = useSnackbar()
   return (
     <FabMenu color="tertiary-container">
@@ -19,7 +19,7 @@ export function GroupsFabMenu({ onInvite, size }: { onInvite: () => void; size?:
           <GroupIcon />
           New group
         </FabMenuItem>
-        <FabMenuItem onSelect={() => void snackbar.show({ message: 'Events are not part of this demo' })}>
+        <FabMenuItem onSelect={onNewEvent}>
           <ScheduleIcon />
           New event
         </FabMenuItem>
