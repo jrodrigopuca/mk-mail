@@ -50,6 +50,7 @@
 > | 38 Toggle con texto que cambia [M43] | Resuelto (doc 0.3.0) | Receta "Toggle whose text changes": lo que hace mk-mail |
 > | 39 DateInput sin lugar para un ícono al final [M44] | Abierto | El botón de calendario va al lado del campo (`.event-date`) |
 > | 40 Tipos de `Temporal` en la app [M45] | **Resuelto en 0.4.1** | Se sacó `"esnext.temporal"` del `tsconfig.json` (`lib` vuelve a `dom`, `dom.iterable`, `es2023`): `Temporal.Now` en `EventDialog` compila y el build pasa; los tipos llegan por la referencia de `dist/date-value.d.ts` |
+> | 41 Título de la barra con la flecha oculta [M46] | Abierto (arreglado para 0.4.2) | Sin rodeo: se arregla al actualizar |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -492,6 +493,18 @@ deshabilitados; el 20 elegido llega al campo como "12/20/2026" y "Create" muestr
   alcanza. mk-mail sacó `"esnext.temporal"` de su `tsconfig.json`.
 - **Nota que no es de matekit:** después de cambiar `lib`, el `tsc` incremental de TypeScript 7.0.2
   siguió dando el mismo error hasta borrar `tsconfig.tsbuildinfo`.
+
+### 41. Con la flecha de volver oculta, el título de la barra no se alinea con el contenido
+
+- **Qué:** en escritorio, con dos paneles, el correo abierto, la conversación y "About this group" ocultan la flecha
+  de volver con `display: none` en `@container mk-pane-scaffold (width >= 52.5rem)` (`.detail-back` en
+  `app/app.css`), la receta de la documentación de `PaneScaffold`. El título y el subtítulo de la barra quedaban a 8 px
+  del borde del panel y el contenido a 16 (medido a 1243 px: "Your order has shipped" y "4 messages" a 8, las
+  tarjetas a 16). Lo vio el dueño en una captura.
+- **Causa (matekit):** la regla que corre el título a 16 sin ícono de inicio miraba si existía
+  `TopAppBarLeading`, no si se veía; oculto, seguía contando.
+- **Arreglo en matekit para 0.4.2 (M46):** el título sigue al ícono que se dibuja, como Compose (56 con la flecha, 16
+  sin ella). mk-mail no cambia nada: al actualizar, los títulos quedan alineados.
 
 ## Lo que anduvo bien (para no perderlo)
 
