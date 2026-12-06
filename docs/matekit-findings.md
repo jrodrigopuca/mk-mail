@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0)
 
-> **Estado con 0.4.1 (2026-12-05).** mk-mail usa `@matekit/react@0.4.1`. Los números entre
+> **Estado con 0.5.0 (2026-12-06).** mk-mail usa `@matekit/react@0.5.0`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -48,9 +48,9 @@
 > | 36 DialogSupporting fuera de lugar [M41] | **Resuelto en 0.3.0** | Aviso `MK_PART_MISPLACED`; mk-mail ya estaba corregido (ningún aviso en desarrollo) |
 > | 37 Panel de apoyo en el teléfono [M42] | Resuelto (doc 0.3.0) | Receta "Reaching the supporting pane on a phone": una URL por panel, lo que hace mk-mail |
 > | 38 Toggle con texto que cambia [M43] | Resuelto (doc 0.3.0) | Receta "Toggle whose text changes": lo que hace mk-mail |
-> | 39 DateInput sin lugar para un ícono al final [M44] | Abierto | El botón de calendario va al lado del campo (`.event-date`) |
+> | 39 DateInput sin lugar para un ícono al final [M44] | **Resuelto en 0.5.0** | `DateInputTrailing` con el `IconButton` de calendario dentro del campo; se borró la fila `.event-date`. A 390 el botón queda adentro, al final, y al enviar vacío el foco va al campo |
 > | 40 Tipos de `Temporal` en la app [M45] | **Resuelto en 0.4.1** | Se sacó `"esnext.temporal"` del `tsconfig.json` (`lib` vuelve a `dom`, `dom.iterable`, `es2023`): `Temporal.Now` en `EventDialog` compila y el build pasa; los tipos llegan por la referencia de `dist/date-value.d.ts` |
-> | 41 Título de la barra con la flecha oculta [M46] | Abierto (arreglado para 0.5.0) | Sin rodeo: se arregla al actualizar |
+> | 41 Título de la barra con la flecha oculta [M46] | **Resuelto en 0.5.0** | Sin cambios en la app: el título sigue al ícono que se dibuja |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -505,6 +505,27 @@ deshabilitados; el 20 elegido llega al campo como "12/20/2026" y "Create" muestr
   `TopAppBarLeading`, no si se veía; oculto, seguía contando.
 - **Arreglo en matekit para 0.5.0 (M46):** el título sigue al ícono que se dibuja, como Compose (56 con la flecha, 16
   sin ella). mk-mail no cambia nada: al actualizar, los títulos quedan alineados.
+
+## La revisión de UX/UI y matekit 0.5.0 (2026-12-06)
+
+La revisión de UX/UI del 2026-12-05 (27 hallazgos; la mayoría de la app) pidió a matekit lo que salió en la 0.5.0 (M47
+del plan). Lo que cambió en mk-mail al actualizar, verificado en Chromium headless:
+
+- **Sin navegación con el teléfono acostado (severidad alta):** se arregla solo. `compactLayout="none"` deja la barra en una
+  ventana baja de 840 o más (ADR-0053): a 844 × 390, en `/messages/coast-crew/`, la barra mide 844 × 64.
+- **El `main` automático (ADR-0057):** se borraron los `isCurrent` de `EmailDetailPane`, `GroupMainPane`,
+  `GroupDetailsPane` y sus páginas, la prop `current` de `GroupPanes` y la deducción por ruta de `ChatListPane`;
+  `ChatPane` conserva `isCurrent` solo para marcar el chat como leído. Un solo `main` visible en cada vista medida.
+- **La fila "abierta" en el teléfono:** las listas de correos y de chats marcan `current` solo con el detalle a la vista
+  (`usePaneScaffold()?.isShown('detail')`): a 390 en el inbox, ninguna fila; a 1440, el correo abierto.
+- **Los valores con tipo (ADR-0055):** sin las seis conversiones (`v as ThemeChoice`, `PaletteChoice`, `ContrastChoice`,
+  `NotifyLevel`, `Topic[]` y `View` con su `v &&`) ni el `value={topics as string[]}` de los filtros.
+- **La style query de paneles:** `.detail-back` y `.details-button` usan `@container not style(--mk-pane-scaffold-panes:
+  1)` en lugar de repetir el corte de 52.5rem.
+- **Sin la burbuja del navegador (ADR-0054):** Redactar y New event muestran un solo error, el del campo; sin cambios en la
+  app.
+- **Lo que queda de la revisión es de mk-mail** (el contraste de "to me", el estado de leído, la barra de selección, la
+  jerarquía de Groups, el borde común en escritorio y los ajustes chicos): ver el informe de la revisión.
 
 ## Lo que anduvo bien (para no perderlo)
 

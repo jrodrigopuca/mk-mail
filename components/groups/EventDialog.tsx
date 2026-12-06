@@ -6,6 +6,7 @@ import {
   DateInput,
   DateInputLabel,
   DateInputSupporting,
+  DateInputTrailing,
   DatePicker,
   DatePickerDialog,
   DatePickerHeader,
@@ -46,12 +47,9 @@ function formatEventDate(value: string): string {
 
 /**
  * "New event" from the Groups FAB menu: matekit's date picker in a real form (0.4.0). The date is a
- * `DateInput` (typed in the locale's order, validated, submitted as "YYYY-MM-DD") with a button next
- * to it that opens the `DatePickerDialog`, whose header switches between the calendar and text entry.
- *
- * matekit finding: `DateInput` has no trailing slot, so the calendar button cannot go inside the
- * field (Compose's `OutlinedTextField` with a trailing icon that opens `DatePickerDialog`); it sits
- * beside it.
+ * `DateInput` (typed in the locale's order, validated, submitted as "YYYY-MM-DD") with a calendar button
+ * inside the field (`DateInputTrailing`, matekit 0.5.0) that opens the `DatePickerDialog`, whose header
+ * switches between the calendar and text entry.
  */
 export function EventDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const formId = useId()
@@ -117,15 +115,15 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
                   ))}
                 </SelectContent>
               </Select>
-              <div className="event-date">
-                <DateInput name="date" required value={date} onValueChange={setDate} min={today || undefined}>
-                  <DateInputLabel>Date</DateInputLabel>
-                  <DateInputSupporting>Today or later</DateInputSupporting>
-                </DateInput>
-                <IconButton label="Choose from calendar" aria-haspopup="dialog" onClick={openPicker}>
-                  <TodayIcon />
-                </IconButton>
-              </div>
+              <DateInput name="date" required value={date} onValueChange={setDate} min={today || undefined} className="compose-field">
+                <DateInputLabel>Date</DateInputLabel>
+                <DateInputTrailing>
+                  <IconButton label="Choose from calendar" aria-haspopup="dialog" onClick={openPicker}>
+                    <TodayIcon />
+                  </IconButton>
+                </DateInputTrailing>
+                <DateInputSupporting>Today or later</DateInputSupporting>
+              </DateInput>
             </Stack>
           </form>
         </DialogContent>

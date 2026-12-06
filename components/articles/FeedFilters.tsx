@@ -30,8 +30,8 @@ export function TopicFilters() {
       layout="scroll"
       aria-label="Topics"
       selectionMode="multiple"
-      value={topics as string[]}
-      onValueChange={(v) => setTopics(v as Topic[])}
+      value={topics}
+      onValueChange={(v) => setTopics(v)}
       className="topic-filters"
     >
       {TOPICS.map((t) => (

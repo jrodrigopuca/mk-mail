@@ -23,5 +23,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EmailPage({ params }: Props) {
   const email = getEmail(Number((await params).id))
   if (!email) notFound()
-  return <EmailDetailPane email={email} isCurrent={true} />
+  return <EmailDetailPane email={email} />
 }

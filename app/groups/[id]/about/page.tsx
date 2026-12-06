@@ -16,5 +16,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GroupAboutPage({ params }: Props) {
-  return <GroupPanes id={(await params).id} current="supporting" />
+  return <GroupPanes id={(await params).id} />
 }

@@ -73,7 +73,8 @@ function groupMessages(messages: ChatMessage[]): Day[] {
 /**
  * The conversation (detail pane of Direct Messages). Client component: the message list, the
  * composer, the typing demo and the per-message actions are all interaction state. The chat data
- * comes from the server page as props.
+ * comes from the server page as props. `isCurrent`: the route opened this chat (it is marked read);
+ * the `main` landmark is matekit's (0.5.0).
  */
 export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }) {
   const store = useChatStore()
@@ -174,7 +175,6 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
       ref={paneRef}
       // matekit's landmark recipe (0.1.1): every pane a named section; the scaffold's `pane` is main.
       render={<section aria-labelledby="chat-title" />}
-      role={isCurrent ? 'main' : undefined}
       className="chat-pane"
       onScroll={() => {
         if (newBelow && isNearBottom()) setNewBelow(false)

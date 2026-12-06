@@ -14,6 +14,7 @@ import {
   Pane,
   TopAppBar,
   TopAppBarTitle,
+  usePaneScaffold,
 } from '@matekit/react'
 
 import { chatHref, type Chat } from '@/lib/chats'
@@ -30,14 +31,13 @@ export function ChatListPane({ chats }: { chats: Chat[] }) {
   const store = useChatStore()
   const parts = pathname.split('/').filter(Boolean)
   const openId = parts[1] ?? chats[0]?.id
-  const isDetailRoute = parts.length > 1
+  // `current` only while the conversation is in view (matekit 0.5.0): on a phone showing the list, none is.
+  const detailShown = usePaneScaffold()?.isShown('detail') ?? false
 
   return (
     <Pane
       name="list"
-      // matekit's landmark recipe (0.1.1): the pane that is the scaffold's `pane` is the `main`.
       render={<section aria-labelledby="chats-title" />}
-      role={isDetailRoute ? undefined : 'main'}
     >
       <TopAppBar>
         <TopAppBarTitle id="chats-title">Direct Messages</TopAppBarTitle>
@@ -54,7 +54,7 @@ export function ChatListPane({ chats }: { chats: Chat[] }) {
                 <ChatAvatar chat={chat} />
               </ListItemLeading>
               <ListItemHeadline>
-                <ListItemAction current={chat.id === openId} render={<Link href={chatHref(chat.id)} />}>
+                <ListItemAction current={detailShown && chat.id === openId} render={<Link href={chatHref(chat.id)} />}>
                   {chat.title}
                 </ListItemAction>
               </ListItemHeadline>

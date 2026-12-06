@@ -143,7 +143,7 @@ export function SettingsPane() {
           <h2 id="settings-appearance" className="settings-heading">
             Appearance
           </h2>
-          <RadioGroup value={a.theme} onValueChange={(v) => setAppearance({ theme: v as ThemeChoice })} name="theme">
+          <RadioGroup value={a.theme} onValueChange={(v) => setAppearance({ theme: v })} name="theme">
             <RadioGroupLabel>Theme</RadioGroupLabel>
             <RadioButton value="system">System default</RadioButton>
             <RadioButton value="light">Light</RadioButton>
@@ -154,7 +154,7 @@ export function SettingsPane() {
             variant="outlined"
             name="palette"
             value={a.palette}
-            onValueChange={(v) => setAppearance({ palette: v as PaletteChoice })}
+            onValueChange={(v) => setAppearance({ palette: v })}
             className="settings-field"
           >
             <SelectLabel>Color palette</SelectLabel>
@@ -178,7 +178,7 @@ export function SettingsPane() {
               selectionMode="single"
               required
               value={a.contrast}
-              onValueChange={(v) => setAppearance({ contrast: (v ?? 'system') as ContrastChoice })}
+              onValueChange={(v) => setAppearance({ contrast: v ?? 'system' })}
             >
               {CONTRASTS.map((c) => (
                 <ButtonGroupItem key={c} value={c}>

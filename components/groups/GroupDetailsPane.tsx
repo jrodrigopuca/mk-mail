@@ -57,7 +57,7 @@ import { useMembership } from './membership'
  * is the pane the "Details" button navigates to (its own URL, /groups/<id>/about/), as the
  * PaneScaffold shows one pane at a time below 840 (ADR-0030).
  */
-export function GroupDetailsPane({ group, isCurrent }: { group: Group; isCurrent: boolean }) {
+export function GroupDetailsPane({ group }: { group: Group }) {
   const router = useRouter()
   const snackbar = useSnackbar()
   const [joined, setJoined] = useMembership()
@@ -70,7 +70,6 @@ export function GroupDetailsPane({ group, isCurrent }: { group: Group; isCurrent
     <Pane
       name="supporting"
       render={<section aria-labelledby="group-details-title" />}
-      role={isCurrent ? 'main' : undefined}
     >
       <TopAppBar>
         {/* Back to the posts: only with one pane (app.css hides it from 840 px). */}
@@ -138,7 +137,7 @@ export function GroupDetailsPane({ group, isCurrent }: { group: Group; isCurrent
               Your settings
             </h3>
             <div className="radio-with-help">
-              <RadioGroup value={notify} onValueChange={(v) => setNotify(v as NotifyLevel)} name={`notify-${group.id}`} disabled={muted}>
+              <RadioGroup value={notify} onValueChange={(v) => setNotify(v)} name={`notify-${group.id}`} disabled={muted}>
                 <RadioGroupLabel>Notifications</RadioGroupLabel>
                 <RadioButton value="all">Every post</RadioButton>
                 <RadioButton value="highlights">Highlights</RadioButton>

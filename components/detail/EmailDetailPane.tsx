@@ -24,18 +24,16 @@ import { EmailActionsMenu } from './EmailActionsMenu'
 import { ReplyButtons } from './ReplyButtons'
 
 /**
- * `isCurrent`: whether the route shows this pane as the scaffold's `pane` (see AppShell).
- *
  * Reply's ReplyEmailDetail: the detail app bar and the thread. A Server Component: everything here
  * is rendered at build time; only the star, the reply buttons and the more-options menu hydrate.
  */
-export function EmailDetailPane({ email, isCurrent }: { email: Email; isCurrent: boolean }) {
+export function EmailDetailPane({ email }: { email: Email }) {
   const count = email.threads.length
   const everyone = participants(email)
   return (
     // matekit's landmark recipe (0.1.1): every pane is a named <section>, and the one that is the
     // scaffold's `pane` is the `main`. On "/" that is the list; on "/inbox/<id>/", this detail.
-    <Pane name="detail" render={<section aria-labelledby="email-title" />} role={isCurrent ? 'main' : undefined}>
+    <Pane name="detail" render={<section aria-labelledby="email-title" />}>
       <TopAppBar>
         {/* Back is only needed with a single pane: hidden from two panes up (app.css). */}
         <TopAppBarLeading className="detail-back">

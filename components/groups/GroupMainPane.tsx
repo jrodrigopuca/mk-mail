@@ -26,13 +26,12 @@ import { groupAboutHref, type Group } from '@/lib/groups'
  * The group's main pane: its posts as a List (Server Component: nothing here changes). The
  * "Details" button opens the supporting pane, and is only needed while the scaffold shows one pane.
  */
-export function GroupMainPane({ group, isCurrent }: { group: Group; isCurrent: boolean }) {
+export function GroupMainPane({ group }: { group: Group }) {
   return (
     <Pane
       name="main"
       // matekit's landmark recipe: each pane a named section; the scaffold's `pane` is the main.
       render={<section aria-labelledby="group-title" />}
-      role={isCurrent ? 'main' : undefined}
     >
       <TopAppBar>
         <TopAppBarLeading>

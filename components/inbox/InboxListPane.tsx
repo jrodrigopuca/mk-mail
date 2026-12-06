@@ -23,6 +23,7 @@ import {
   SearchView,
   TopAppBar,
   VisuallyHidden,
+  usePaneScaffold,
 } from '@matekit/react'
 
 import { Avatar } from '@/components/Avatar'
@@ -56,8 +57,10 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
   const { setAtTop } = useComposeFab()
   const [accountsOpen, setAccountsOpen] = useState(false)
 
-  // The open email: the one in the URL; on "/" (two panes) Reply opens the first one.
+  // The open email: the one in the URL; on "/" (two panes) Reply opens the first one. A row is
+  // `current` only while the detail is in view (matekit 0.5.0): on a phone showing the list, none is.
   const openId = pathname?.startsWith('/inbox/') ? Number(pathname.split('/')[2]) : emails[0]?.id
+  const detailShown = usePaneScaffold()?.isShown('detail') ?? false
 
   // Reply's search: subject or a person's name starting with the text, ignoring case (Reply looks
   // at the sender; a thread has several, so any participant).
@@ -172,7 +175,7 @@ export function InboxListPane({ emails }: { emails: Email[] }) {
                 {email.mailbox !== 'inbox' && ` · ${MAILBOX_LABEL[email.mailbox]}`}
               </ListItemOverline>
               <ListItemHeadline>
-                <ListItemAction current={email.id === openId} render={<Link href={emailHref(email.id)} />}>
+                <ListItemAction current={detailShown && email.id === openId} render={<Link href={emailHref(email.id)} />}>
                   {email.subject}
                 </ListItemAction>
               </ListItemHeadline>

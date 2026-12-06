@@ -51,7 +51,7 @@ export function GroupsGrid() {
         selectionMode="single"
         required
         value={view}
-        onValueChange={(v) => v && setView(v as View)}
+        onValueChange={(v) => setView(v)}
         className="groups-switch"
       >
         <ButtonGroupItem value="joined">Joined</ButtonGroupItem>
