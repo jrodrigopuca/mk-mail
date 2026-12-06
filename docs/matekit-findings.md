@@ -50,7 +50,7 @@
 > | 38 Toggle con texto que cambia [M43] | Resuelto (doc 0.3.0) | Receta "Toggle whose text changes": lo que hace mk-mail |
 > | 39 DateInput sin lugar para un ícono al final [M44] | Abierto | El botón de calendario va al lado del campo (`.event-date`) |
 > | 40 Tipos de `Temporal` en la app [M45] | **Resuelto en 0.4.1** | Se sacó `"esnext.temporal"` del `tsconfig.json` (`lib` vuelve a `dom`, `dom.iterable`, `es2023`): `Temporal.Now` en `EventDialog` compila y el build pasa; los tipos llegan por la referencia de `dist/date-value.d.ts` |
-> | 41 Título de la barra con la flecha oculta [M46] | Abierto (arreglado para 0.4.2) | Sin rodeo: se arregla al actualizar |
+> | 41 Título de la barra con la flecha oculta [M46] | Abierto (arreglado para 0.5.0) | Sin rodeo: se arregla al actualizar |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -503,7 +503,7 @@ deshabilitados; el 20 elegido llega al campo como "12/20/2026" y "Create" muestr
   tarjetas a 16). Lo vio el dueño en una captura.
 - **Causa (matekit):** la regla que corre el título a 16 sin ícono de inicio miraba si existía
   `TopAppBarLeading`, no si se veía; oculto, seguía contando.
-- **Arreglo en matekit para 0.4.2 (M46):** el título sigue al ícono que se dibuja, como Compose (56 con la flecha, 16
+- **Arreglo en matekit para 0.5.0 (M46):** el título sigue al ícono que se dibuja, como Compose (56 con la flecha, 16
   sin ella). mk-mail no cambia nada: al actualizar, los títulos quedan alineados.
 
 ## Lo que anduvo bien (para no perderlo)
