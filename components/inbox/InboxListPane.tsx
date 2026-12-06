@@ -19,7 +19,7 @@ import {
   ListItemOverline,
   ListItemSupporting,
   ListItemTrailing,
-  MailIcon,
+  MarkEmailUnreadIcon,
   MarkEmailReadIcon,
   Pane,
   Search,
@@ -186,7 +186,7 @@ export function InboxListPane() {
               </Tooltip>
               <Tooltip>
                 <IconButton label={allRead ? 'Mark as unread' : 'Mark as read'} onClick={toggleRead}>
-                  {allRead ? <MailIcon /> : <MarkEmailReadIcon />}
+                  {allRead ? <MarkEmailUnreadIcon /> : <MarkEmailReadIcon />}
                 </IconButton>
               </Tooltip>
               <Tooltip>

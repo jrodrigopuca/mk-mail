@@ -4,21 +4,14 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import {
   Button,
   DateInput,
+  DateInputCalendar,
   DateInputLabel,
   DateInputSupporting,
-  DateInputTrailing,
-  DatePicker,
-  DatePickerDialog,
-  DatePickerHeader,
-  DatePickerHeadline,
   Dialog,
-  DialogActions,
   DialogClose,
   DialogContent,
   DialogHeader,
   DialogHeadline,
-  EditIcon,
-  IconButton,
   Select,
   SelectContent,
   SelectLabel,
@@ -27,7 +20,6 @@ import {
   TextField,
   TextFieldInput,
   TextFieldLabel,
-  TodayIcon,
   parseDateValue,
   useSnackbar,
 } from '@matekit/react'
@@ -47,9 +39,9 @@ function formatEventDate(value: string): string {
 
 /**
  * "New event" from the Groups FAB menu: matekit's date picker in a real form (0.4.0). The date is a
- * `DateInput` (typed in the locale's order, validated, submitted as "YYYY-MM-DD") with a calendar button
- * inside the field (`DateInputTrailing`, matekit 0.5.0) that opens the `DatePickerDialog`, whose header
- * switches between the calendar and text entry.
+ * `DateInput` (typed in the locale's order, validated, submitted as "YYYY-MM-DD") with matekit's
+ * `DateInputCalendar` (0.6.0): the calendar button in the field opens the docked calendar right below it on
+ * a wide window, and the modal date picker on a phone; OK writes the date, Cancel and Escape leave it.
  */
 export function EventDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const formId = useId()
@@ -59,9 +51,6 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
   const [date, setDate] = useState('')
   // Today comes from the browser when the dialog opens (the static HTML is built on another day).
   const [today, setToday] = useState('')
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const [draft, setDraft] = useState('')
-  const [typing, setTyping] = useState(false)
 
   useEffect(() => {
     if (open) setToday(Temporal.Now.plainDateISO().toString())
@@ -78,14 +67,6 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
     const name = JOINED.find((g) => g.id === group)?.name ?? 'the group'
     void snackbar.show({ message: `"${title}" added to ${name} on ${formatEventDate(date)}` })
     close()
-  }
-
-  // A date before today (shown as an error in the field) does not carry over: the calendar would open on
-  // that month with every day disabled, and the header would show a date it cannot select.
-  const openPicker = () => {
-    setDraft(date && (!today || date >= today) ? date : '')
-    setTyping(false)
-    setPickerOpen(true)
   }
 
   return (
@@ -117,11 +98,7 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
               </Select>
               <DateInput name="date" required value={date} onValueChange={setDate} min={today || undefined} className="compose-field">
                 <DateInputLabel>Date</DateInputLabel>
-                <DateInputTrailing>
-                  <IconButton label="Choose from calendar" aria-haspopup="dialog" onClick={openPicker}>
-                    <TodayIcon />
-                  </IconButton>
-                </DateInputTrailing>
+                <DateInputCalendar />
                 <DateInputSupporting>Today or later</DateInputSupporting>
               </DateInput>
             </Stack>
@@ -129,37 +106,6 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
         </DialogContent>
       </Dialog>
 
-      <DatePickerDialog open={pickerOpen} onClose={() => setPickerOpen(false)}>
-        <DatePickerHeader>
-          <DialogHeadline>Select date</DialogHeadline>
-          <DatePickerHeadline value={draft} placeholder={typing ? 'Enter date' : 'Selected date'} />
-          <IconButton width={typing ? 'wide' : 'default'} label={typing ? 'Switch to calendar' : 'Switch to text input'} onClick={() => setTyping(!typing)}>
-            {typing ? <TodayIcon /> : <EditIcon />}
-          </IconButton>
-        </DatePickerHeader>
-        <DialogContent>
-          {typing ? (
-            <DateInput value={draft} onValueChange={setDraft} min={today || undefined} />
-          ) : (
-            <DatePicker value={draft} onValueChange={setDraft} min={today || undefined} />
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button variant="text" onClick={() => setPickerOpen(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant="text"
-            disabled={!draft}
-            onClick={() => {
-              setDate(draft)
-              setPickerOpen(false)
-            }}
-          >
-            OK
-          </Button>
-        </DialogActions>
-      </DatePickerDialog>
     </>
   )
 }

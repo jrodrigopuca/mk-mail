@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1)
 
-> **Estado con 0.5.0 (2026-12-06).** mk-mail usa `@matekit/react@0.5.0`. Los números entre
+> **Estado con 0.6.1 (2026-12-06).** mk-mail usa `@matekit/react@0.6.1`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -54,7 +54,9 @@
 > | 42 Hero del Carousel con pocos ítems [M48] | Documentado en matekit (sin publicar); el modo que reparta el ancho, sin decidir | Un cuarto artículo destacado |
 > | 43 Escape y tooltip en la barra de selección [M49] | Abierto (doc) | Sin rodeo: el comportamiento es correcto |
 > | 44 Adjuntos como filas dentro de una Card [M50] | Abierto (doc) | Margen negativo con el token en `.attachments` |
-> | 45 Falta `MarkEmailUnreadIcon` [M51] | Abierto | `MailIcon` |
+> | 45 Falta `MarkEmailUnreadIcon` [M51] | **Resuelto en 0.6.0** | La barra de selección usa `MarkEmailUnreadIcon` |
+> | 46 Diálogo anidado que cierra al de afuera | **Resuelto en 0.6.1** | Sin rodeo: hallado al pasar "New event" a `DateInputCalendar` |
+> | 47 `DateInputCalendar` con una fecha que no se puede elegir | **Resuelto en 0.6.1** | Sin rodeo: el mismo caso que mk-mail corregía a mano |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -628,6 +630,28 @@ sin desborde horizontal de 320 a 1440 y sin avisos en la consola.
   unread" cuando todo lo elegido está leído.
 - **Rodeo:** `MailIcon` (el sobre cerrado, como Gmail en la web).
 - **Pedido (baja):** `MarkEmailUnreadIcon`.
+
+## New event con `DateInputCalendar` (matekit 0.6.0 y 0.6.1, 2026-12-06)
+
+"New event" pasó del `DateInputTrailing` con un `DatePickerDialog` armado a mano (borrador, modo de texto y la corrección
+del borrador con una fecha pasada) a un solo `<DateInputCalendar />`: en escritorio, el calendario pegado debajo del campo
+(ADR-0058); en el teléfono, el modal. La barra de selección del inbox usa `MarkEmailUnreadIcon` (hallazgo 45).
+
+### 46. Cerrar un diálogo modal dentro de otro cerraba también el de afuera — RESUELTO en 0.6.1
+
+- **Qué:** con la 0.6.0, en el teléfono, elegir una fecha y tocar OK dejaba el campo vacío. El modal del calendario vive
+  dentro del formulario de "New event", y React propaga el `onClose` del `<dialog>` por el árbol de componentes: el
+  `onClose` de "New event" (que limpia el formulario) recibía `native` al cerrarse el de adentro.
+- **Arreglo en matekit 0.6.1:** `useModalDialog` ignora el `close` de un diálogo anidado, como ya hacía con `cancel`
+  (actualización del ADR-0025). Antes no aparecía porque el `DatePickerDialog` iba al lado del formulario.
+
+### 47. `DateInputCalendar` llevaba al calendario una fecha que no se puede elegir — RESUELTO en 0.6.1
+
+- **Qué:** con una fecha pasada escrita en el campo (`min` es hoy), la cabecera del modal decía "Mon, Jan 5" y el
+  calendario abría en un mes sin días elegibles: el caso que mk-mail corregía a mano antes.
+- **Arreglo en matekit 0.6.1:** el borrador arranca en el valor solo si el calendario lo deja elegir.
+- **Verificado:** a 390, con y sin fecha previa, la cabecera dice "Selected date", el 20 llega como "12/20/2026" y Create
+  muestra el snackbar; a 1440, la tarjeta pegada hace lo mismo.
 
 ## Lo que anduvo bien (para no perderlo)
 
