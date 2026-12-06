@@ -23,11 +23,14 @@ export function ArticleFeed({ tab }: { tab: FeedTab }) {
       : tab === 'saved'
         ? saved.map((s) => articles.find((a) => a.slug === s)).filter((a): a is Article => !!a)
         : articles
-  const shown = topics.length ? base.filter((a) => topics.includes(a.topic)) : base
+  const filtered = topics.length ? base.filter((a) => topics.includes(a.topic)) : base
+  // With the Featured row on screen, Latest leaves out what it already shows (UX review, B9).
+  const withFeatured = tab === 'for-you' && topics.length === 0
+  const shown = withFeatured ? filtered.filter((a) => !a.featured) : filtered
 
   return (
     <>
-      {tab === 'for-you' && topics.length === 0 && <FeaturedStrip articles={articles.filter((a) => a.featured)} />}
+      {withFeatured && <FeaturedStrip articles={articles.filter((a) => a.featured)} />}
       <h2 className="feed-title">
         {tab === 'saved' ? 'Saved articles' : tab === 'following' ? 'From people you follow' : 'Latest'}
         {topics.length > 0 && ` · ${topics.join(', ')}`}
@@ -53,7 +56,8 @@ export function ArticleFeed({ tab }: { tab: FeedTab }) {
             </Button>
           )}
           {tab === 'saved' && base.length === 0 && (
-            <Button variant="text" render={<Link href="/articles/" />}>
+            // Tonal: a visible container, so the label does not read as indented (UX review, B6).
+            <Button variant="tonal" render={<Link href="/articles/" />}>
               Browse articles
             </Button>
           )}

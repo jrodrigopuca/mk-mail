@@ -40,7 +40,7 @@ export interface Message {
   recipients: Account[]
   body: string
   attachments: Attachment[]
-  /** Relative time, e.g. "40 mins ago". */
+  /** When it was sent, by the app's one rule (see `formatTime`): "20 min ago", "8:40 AM", "Yesterday". */
   createdAt: string
 }
 
@@ -54,6 +54,8 @@ export interface Email {
   mailbox: MailboxType
   isStarred?: boolean
   isImportant?: boolean
+  /** Whether the user has read the thread (the list shows unread ones in bold, like Direct Messages). */
+  isRead: boolean
   sender: Account
   recipients: Account[]
   body: string
@@ -88,15 +90,29 @@ const prizes: Account = { id: 13, firstName: 'Prize', lastName: 'Center', email:
 
 const me = currentAccount
 
-/** Minutes ago -> "40 mins ago", "1 hour ago", "Yesterday", "3 days ago". */
-function ago(minutes: number): string {
-  if (minutes < 60) return `${minutes} mins ago`
-  if (minutes < 24 * 60) {
-    const h = Math.floor(minutes / 60)
-    return h === 1 ? '1 hour ago' : `${h} hours ago`
+/**
+ * The sample's "now": Wednesday, 10:40 AM (Direct Messages has messages up to 10:16 AM today, and
+ * "Monday" two days back). A fixed clock keeps the build's HTML equal to what React hydrates.
+ */
+const NOW_MINUTES = 10 * 60 + 40
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+const TODAY = 3 // Wednesday
+
+/**
+ * The one time rule of the app (UX review, B8): relative up to an hour ("20 min ago"), then the time
+ * of day ("8:40 AM"), "Yesterday", and the weekday for older days.
+ */
+export function formatTime(minutesAgo: number): string {
+  if (minutesAgo < 60) return `${minutesAgo} min ago`
+  if (minutesAgo <= NOW_MINUTES) {
+    const at = NOW_MINUTES - minutesAgo
+    const h = Math.floor(at / 60)
+    const m = at % 60
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
   }
-  const d = Math.floor(minutes / (24 * 60))
-  return d === 1 ? 'Yesterday' : `${d} days ago`
+  const days = Math.ceil((minutesAgo - NOW_MINUTES) / (24 * 60))
+  if (days === 1) return 'Yesterday'
+  return days < 7 ? WEEKDAYS[(TODAY - days + 7) % 7]! : 'Last week'
 }
 
 interface MessageSeed {
@@ -114,6 +130,8 @@ interface ThreadSeed {
   mailbox?: MailboxType
   isStarred?: boolean
   isImportant?: boolean
+  /** Unread threads (the rest start read). */
+  unread?: boolean
   messages: MessageSeed[]
 }
 
@@ -121,6 +139,7 @@ const seeds: ThreadSeed[] = [
   {
     id: 0,
     subject: 'Your order has shipped',
+    unread: true,
     isStarred: true,
     messages: [
       {
@@ -143,6 +162,7 @@ const seeds: ThreadSeed[] = [
   {
     id: 1,
     subject: 'Picnic on Sunday?',
+    unread: true,
     messages: [
       { from: ilan, to: [me], at: 3 * 60, body: 'The forecast finally looks good for Sunday. Picnic at the lake? I can bring bread and cheese.' },
       { from: me, to: [ilan], at: 3 * 60 - 10, body: 'Yes, please! North shore or the beach by the boathouse?' },
@@ -154,6 +174,7 @@ const seeds: ThreadSeed[] = [
   {
     id: 2,
     subject: 'Photos from the trail',
+    unread: true,
     isImportant: true,
     messages: [
       {
@@ -202,6 +223,7 @@ const seeds: ThreadSeed[] = [
   {
     id: 4,
     subject: 'Coast trip',
+    unread: true,
     isStarred: true,
     messages: [
       {
@@ -295,7 +317,7 @@ function build(seed: ThreadSeed): Email {
     recipients: m.to,
     body: m.body,
     attachments: m.attachments ?? [],
-    createdAt: ago(m.at),
+    createdAt: formatTime(m.at),
   }))
   const latest = threads[threads.length - 1]!
   return {
@@ -304,6 +326,7 @@ function build(seed: ThreadSeed): Email {
     mailbox: seed.mailbox ?? 'inbox',
     ...(seed.isStarred ? { isStarred: true } : {}),
     ...(seed.isImportant ? { isImportant: true } : {}),
+    isRead: !seed.unread,
     sender: latest.sender,
     recipients: latest.recipients,
     body: latest.body,

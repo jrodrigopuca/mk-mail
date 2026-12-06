@@ -63,12 +63,27 @@ body {
   outline-offset: 2px;
 }
 
-.selection-status {
-  margin: 0;
-  padding: var(--md-sys-space-100) var(--md-sys-space-300);
+/* "Skip to message": matekit's Button, shown while focused (VisuallyHidden revealOnFocus). */
+.skip-to-message {
+  padding: var(--md-sys-space-50) var(--md-sys-space-200) var(--md-sys-space-100);
+}
+
+/* Unread threads: the same rule as Direct Messages (.chat-item[data-unread]): emphasized weight,
+   and the preview in on-surface instead of on-surface-variant. */
+.email-item[data-unread] :is(.mk-list-item-headline, .email-preview) {
+  color: var(--md-sys-color-on-surface);
+  font-weight: var(--md-sys-typescale-body-large-weight-emphasized);
+}
+
+.email-item[data-unread] .email-preview {
+  font-weight: var(--md-sys-typescale-body-medium-weight-emphasized);
+}
+
+/* What matched in a search result: Primary and emphasized, no highlighter background. */
+.search-match {
+  background: none;
   color: var(--md-sys-color-primary);
-  font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) / var(--md-sys-typescale-label-large-line-height)
-    var(--md-sys-typescale-label-large-font);
+  font-weight: var(--md-sys-typescale-body-medium-weight-emphasized);
 }
 
 .email-list {
@@ -98,9 +113,12 @@ body {
 .thread {
   display: grid;
   gap: var(--md-sys-space-100);
-  margin: 0;
   padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-300);
-  list-style: none;
+}
+
+/* An earlier message, expanded: its full text replaces the preview line. */
+.thread-earlier:has(> details[open]) .thread-earlier-preview {
+  display: none;
 }
 
 /* Reply's spacing inside a message (12 between parts), with the Card's own variable. */
@@ -109,7 +127,8 @@ body {
 }
 
 .thread-item-to {
-  color: var(--md-sys-color-outline);
+  /* Not outline: it only guarantees 3:1, a border color (matekit 0.5.0, UX review finding 8). */
+  color: var(--md-sys-color-on-surface-variant);
   font: var(--md-sys-typescale-body-medium-weight) var(--md-sys-typescale-body-medium-size) / var(--md-sys-typescale-body-medium-line-height)
     var(--md-sys-typescale-body-medium-font);
 }
@@ -133,28 +152,19 @@ body {
 
 .thread-item-empty {
   margin: 0;
-  color: var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-surface-variant);
   font-style: italic;
 }
 
+/* Attachments as List rows (matekit's recipe): the rows bring their own 16 px, so the list spans the
+   card's padding and the icon lines up with the text above it. */
 .attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--md-sys-space-100);
-  padding: 0;
-  list-style: none;
+  margin-inline: calc(-1 * var(--md-sys-space-200));
 }
 
-.attachment {
-  padding: var(--md-sys-space-75) var(--md-sys-space-150);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-corner-small);
-  font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) / var(--md-sys-typescale-label-large-line-height)
-    var(--md-sys-typescale-label-large-font);
-}
-
-.attachment-size {
-  color: var(--md-sys-color-on-surface-variant);
+/* In an expanded earlier message the accordion already pads its content by 16. */
+.thread-earlier .attachments {
+  margin-inline: calc(-1 * var(--md-sys-space-200)) 0;
 }
 
 /* --- Compose dialog --- */
@@ -183,7 +193,7 @@ body {
 .coming-soon-text {
   max-inline-size: 40ch;
   margin: 0;
-  color: var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-surface-variant);
   font: var(--md-sys-typescale-body-small-weight) var(--md-sys-typescale-body-small-size) / var(--md-sys-typescale-body-small-line-height)
     var(--md-sys-typescale-body-small-font);
 }
@@ -467,6 +477,8 @@ body {
 }
 
 /* --- Articles --- */
+/* One start edge with the top app bar's title (UX review, finding 11): the content keeps a maximum
+   width but is not centered, so on a wide window it starts where the title does, as in Reply. */
 .articles {
   display: flex;
   flex-direction: column;
@@ -474,7 +486,6 @@ body {
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: 80rem;
-  margin-inline: auto;
   padding: 0 var(--md-sys-space-200) var(--md-sys-space-500);
 }
 
@@ -668,12 +679,23 @@ body {
   z-index: 1;
 }
 
+/* The reading column is centered, with the title inside it: a long text reads better in a
+   centered column, and the shared start edge matters in the grids (finding 11, decided with the
+   owner). The related articles share its edges. */
 .reader {
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: 42rem;
   margin-inline: auto;
   padding: var(--md-sys-space-200);
+}
+
+.reader-title {
+  margin: 0 0 var(--md-sys-space-300);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-headline-medium-weight) var(--md-sys-typescale-headline-medium-size) / var(--md-sys-typescale-headline-medium-line-height)
+    var(--md-sys-typescale-headline-medium-font);
+  text-wrap: balance;
 }
 
 .reader .cover {
@@ -731,7 +753,7 @@ body {
 .related {
   box-sizing: border-box;
   inline-size: 100%;
-  max-inline-size: 80rem;
+  max-inline-size: 42rem;
   margin-inline: auto;
   padding: 0 var(--md-sys-space-200) var(--md-sys-space-500);
 }
@@ -744,7 +766,7 @@ body {
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: 80rem;
-  margin-inline: auto;
+  /* Not centered: same start edge as the title (finding 11). */
   padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--_end-room);
   /* With the bar's FAB the pane already ends with its room (matekit 0.3.0): no extra padding, so
      the last card ends 16 px above the FAB; without it, a little air at the end. */
@@ -811,6 +833,8 @@ body {
 .group-posts {
   padding: 0 var(--md-sys-space-200) var(--md-sys-space-300);
   box-sizing: border-box;
+  /* A post is the content, not a preview: the whole text (UX review, finding 15). */
+  --mk-list-item-supporting-lines: none;
 }
 
 .group-details {
@@ -820,9 +844,17 @@ body {
   padding: var(--md-sys-space-100) var(--md-sys-space-200) var(--md-sys-space-500);
 }
 
-.radio-with-help {
+/* --- A form in a side sheet (matekit's recipe, 0.5.0) --- */
+/* SideSheetContent has no padding: 24 at the sides shares the actions' edge; 8 on top keeps an
+   outlined field's label clear of the scrolling edge. */
+.sheet-form {
   display: flex;
-  align-items: flex-start;
-  gap: var(--md-sys-space-100);
+  flex-direction: column;
+  gap: var(--md-sys-space-300);
+  padding: var(--md-sys-space-100) var(--md-sys-space-300) var(--md-sys-space-300);
+}
+
+.sheet-field {
+  inline-size: 100%;
 }
 

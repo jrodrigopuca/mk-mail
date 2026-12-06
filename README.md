@@ -12,9 +12,15 @@ watched from 320 to 1600 px wide and on real devices.
   opened from the rail's menu button.
 - **List-detail:** `PaneScaffold` shows one pane under 840 px of width and two from 840. Each pane has
   its own `TopAppBar`.
-- **Inbox:** a `List` of emails with selection and stars, a `Search` (full screen on phones, docked
-  below the bar elsewhere) and an `ExtendedFab` that collapses on scroll.
-- **Detail:** the thread as `Card`s, with a more-options `Menu` and `Snackbar`s that offer Undo.
+- **Inbox:** a `List` of emails with unread threads in bold, stars and multi-selection: while rows are
+  selected the list's `TopAppBar` turns into a selection bar (Archive, Mark as read, Delete, each with
+  an Undo `Snackbar`; Escape clears it). A `Search` matches subjects, names and message text
+  (full screen on phones, docked below the bar elsewhere), and an `ExtendedFab` collapses on scroll
+  (and stays collapsed in a landscape phone with two panes). A "Skip to message" link sits before the
+  list for keyboard users.
+- **Detail:** the newest message as a `Card`, earlier ones as collapsed rows (the `List` accordion),
+  attachments as plain `List` rows, and a more-options `Menu` (mark as unread, archive, delete) with
+  Undo.
 - **Compose:** a `Dialog` with `view="auto"` (full screen on phones), with "Schedule send" through
   `TimePickerDialog` (scroll wheel or keyboard entry).
 - **Accounts:** a modal `BottomSheet` opened from the avatar in the search bar.
@@ -26,18 +32,21 @@ watched from 320 to 1600 px wide and on real devices.
 - **Articles:** `TabNav` feeds (For you, Following, Saved: one static page each), topic
   `FilterChip`s (client state: in a static export the query string only exists in the browser), a
   "Featured" `Carousel` in the hero layout, article `Card`s with abstract
-  cover art made of matekit's Expressive `Shape`s (no photos), and article pages with a medium
-  `TopAppBar`, reading progress and related articles.
-- **Groups:** a `ButtonGroup` filter (Joined / Discover), group `Card`s with stacked member avatars,
-  unread `Badge`s and a join toggle, and group pages with `PaneScaffold variant="supporting"` (posts
+  cover art made of matekit's Expressive `Shape`s (no photos), and article pages with a centered reading column (the
+  title inside it, under a small `TopAppBar` with back and the actions), reading progress and related articles.
+- **Groups:** a `ButtonGroup` filter (Joined / Discover), group `Card`s with stacked member avatars
+  and unread `Badge`s (a joined group's card opens it; one to discover has a tonal "Join"), and group pages with `PaneScaffold variant="supporting"` (posts
   as the main pane, details as the supporting one, its own URL on phones). The section's primary
   action is a `FabMenu` (New group; New event, a form with a `DateInput` and the `DatePickerDialog`;
-  Invite people in a modal `SideSheet`).
+  Invite people, a form in a modal `SideSheet`). Leaving a group is in its details, behind a
+  confirmation; notifications are one `RadioGroup`.
 - **Settings** (`/settings/`, from the accounts sheet or the modal rail): theme, palette and
   contrast for the whole app (matekit's `data-theme`, `data-palette`, `data-contrast` on `<html>`,
   restored before the first paint), message text size, notifications, storage and sign out.
+- **Primary action per section:** Compose in the inbox and the FAB menu in Groups, the same with the
+  rail and with the bar; Articles and Direct Messages have none (Compose stays in the expanded rail).
 - Light and dark follow the system unless Settings says otherwise; every color comes from matekit's
-  tokens.
+  tokens. Wide content keeps a maximum width and starts at the top app bar title's edge.
 
 Pages render at build time as Server Components; only the interactive parts (navigation state,
 search, selection, dialogs, menus) are client components and hydrate in the browser.
@@ -75,6 +84,7 @@ changes.
 ```
 app/
   layout.tsx                 root: styles, viewport, AppShell
+  icon.svg                   the favicon
   (inbox)/layout.tsx         the inbox list pane, shared by "/" and every email
   (inbox)/page.tsx           "/": the first email next to the list (two panes)
   (inbox)/inbox/[id]/page.tsx one static page per email (deep links)
@@ -85,7 +95,7 @@ app/
   groups/                    Groups grid; groups/[id]/ (posts) and groups/[id]/about/ (details)
 components/
   AppShell.tsx               PaneScaffold + NavigationSuite + modal rail (client)
-  inbox/                     list pane, selection, account sheet
+  inbox/                     list pane, selection bar, inbox store (read, archived), account sheet
   detail/                    email detail pane (server) with small client islands
   compose/                   compose dialog and time picker
   messages/                  conversation list, conversation view, chat store

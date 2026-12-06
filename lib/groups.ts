@@ -13,7 +13,7 @@ export type NotifyLevel = 'all' | 'highlights' | 'none'
 export interface GroupPost {
   id: string
   author: Account
-  /** Fixed relative label. */
+  /** Fixed label, by the inbox's time rule (lib/data.ts, `formatTime`: "now" is 10:40 AM). */
   time: string
   text: string
 }
@@ -58,10 +58,10 @@ export const groups: Group[] = [
     3,
     'all',
     [
-      [abril, '2 hours ago', 'Route v2 is up: we leave Friday at one and have lunch at the lighthouse.'],
-      [ramiro, '2 hours ago', 'Van booked from Friday morning. I can drive both ways.'],
-      [noemi, '1 hour ago', 'I am bringing the stove and a small pot. Someone needs a pan.'],
-      [me, '45 mins ago', 'Campsite booked for Friday and Saturday, pitches 14 and 15.'],
+      [abril, '8:40 AM', 'Route v2 is up: we leave Friday at one and have lunch at the lighthouse.'],
+      [ramiro, '8:40 AM', 'Van booked from Friday morning. I can drive both ways.'],
+      [noemi, '9:40 AM', 'I am bringing the stove and a small pot. Someone needs a pan.'],
+      [me, '45 min ago', 'Campsite booked for Friday and Saturday, pitches 14 and 15.'],
     ],
   ),
   group(
@@ -75,8 +75,8 @@ export const groups: Group[] = [
     [
       [noemi, 'Yesterday', 'The October walk: the ridge loop, eight kilometers, meeting at the north trailhead at nine.'],
       [paz, 'Yesterday', 'I can lend two tents if anyone wants to stay overnight.'],
-      [me, '5 hours ago', 'The newsletter is out, with Noemí’s summit photo on the cover.'],
-      [ilan, '3 hours ago', 'Count me in. Bringing bread for everyone.'],
+      [me, '5:40 AM', 'The newsletter is out, with Noemí’s summit photo on the cover.'],
+      [ilan, '7:40 AM', 'Count me in. Bringing bread for everyone.'],
     ],
   ),
   group(

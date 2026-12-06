@@ -1,9 +1,12 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { createContext, use, useState, type ReactNode } from 'react'
 import { ChipGroup, FilterChip } from '@matekit/react'
 
 import { TOPICS, type Topic } from '@/lib/articles'
+
+import { useSaved } from './savedStore'
 
 /**
  * Topic filters, shared by the three tabs (they live in the feed layout, so switching tabs keeps
@@ -25,6 +28,9 @@ export const useFeedFilters = () => use(FiltersContext)
 
 export function TopicFilters() {
   const { topics, setTopics } = useFeedFilters()
+  const [saved] = useSaved()
+  // Nothing saved: no filters over an empty list (UX review, B6).
+  if (usePathname()?.startsWith('/articles/saved') && saved.length === 0) return null
   return (
     <ChipGroup
       layout="scroll"

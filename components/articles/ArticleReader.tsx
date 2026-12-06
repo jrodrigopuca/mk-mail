@@ -11,7 +11,6 @@ import {
   TopAppBar,
   TopAppBarActions,
   TopAppBarLeading,
-  TopAppBarTitle,
   useSnackbar,
 } from '@matekit/react'
 
@@ -52,7 +51,8 @@ export function ArticleReader({ article, related }: { article: Article; related:
       render={<section aria-labelledby="article-title" />}
       role="main"
     >
-      <TopAppBar size="md">
+      {/* A small bar with back and actions; the title opens the centered reading column below. */}
+      <TopAppBar>
         <TopAppBarLeading>
           <Tooltip>
             <IconButton label="Back to Articles" render={<Link href="/articles/" />}>
@@ -60,7 +60,6 @@ export function ArticleReader({ article, related }: { article: Article; related:
             </IconButton>
           </Tooltip>
         </TopAppBarLeading>
-        <TopAppBarTitle id="article-title">{article.title}</TopAppBarTitle>
         <TopAppBarActions>
           <Tooltip>
             <IconButton label="Share" onClick={() => void share()}>
@@ -78,6 +77,9 @@ export function ArticleReader({ article, related }: { article: Article; related:
       </div>
 
       <article className="reader" aria-labelledby="article-title">
+        <h1 id="article-title" className="reader-title">
+          {article.title}
+        </h1>
         <CoverArt cover={article.cover} variant="hero" />
         <p className="reader-meta">
           <Avatar account={article.author} size={40} />

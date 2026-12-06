@@ -13,7 +13,6 @@ import {
   CardHeadline,
   CardPrimaryAction,
   CardSubhead,
-  CheckIcon,
   useSnackbar,
   VisuallyHidden,
 } from '@matekit/react'
@@ -29,6 +28,11 @@ type View = 'joined' | 'discover'
  * The groups grid. "Joined" / "Discover" is a connected ButtonGroup with single selection: a
  * filter of one short list (client state), not two pages, so it is not a TabNav. The cards link to
  * each group's page, which has its own deep link.
+ *
+ * A joined group's card has no button (UX review, finding 7): the whole card opens the group, and
+ * leaving is in "About this group", behind its confirmation, the one way out. A group to discover
+ * has "Join", a tonal button (Material's medium emphasis, under the card's title): joining is cheap
+ * and undoable, so it acts at once, with Undo, and the card moves to Joined.
  */
 export function GroupsGrid() {
   const [view, setView] = useState<View>('joined')
@@ -36,11 +40,10 @@ export function GroupsGrid() {
   const snackbar = useSnackbar()
   const shown = groups.filter((g) => joined.has(g.id) === (view === 'joined'))
 
-  const toggle = async (id: string, name: string) => {
-    const join = !joined.has(id)
-    setJoined(id, join)
-    const result = await snackbar.show({ message: join ? `Joined ${name}` : `Left ${name}`, action: 'Undo', duration: 'long' })
-    if (result === 'action') setJoined(id, !join)
+  const join = async (id: string, name: string) => {
+    setJoined(id, true)
+    const result = await snackbar.show({ message: `Joined ${name}`, action: 'Undo', duration: 'long' })
+    if (result === 'action') setJoined(id, false)
   }
 
   return (
@@ -80,18 +83,15 @@ export function GroupsGrid() {
                     </CardHeadline>
                     <CardSubhead>{count} members</CardSubhead>
                     <p className="article-summary">{g.about}</p>
-                    <CardActions>
-                      <Button
-                        variant="tonal"
-                        selected={isMember}
-                        onClick={() => void toggle(g.id, g.name)}
-                      >
-                        {isMember && <CheckIcon />}
-                        {isMember ? 'Joined' : 'Join'}
-                        {/* The visible text stays in the name (WCAG 2.5.3); the group says which one. */}
-                        <VisuallyHidden> {g.name}</VisuallyHidden>
-                      </Button>
-                    </CardActions>
+                    {!isMember && (
+                      <CardActions>
+                        <Button variant="tonal" onClick={() => void join(g.id, g.name)}>
+                          Join
+                          {/* The visible text stays in the name (WCAG 2.5.3); the group says which one. */}
+                          <VisuallyHidden> {g.name}</VisuallyHidden>
+                        </Button>
+                      </CardActions>
+                    )}
                   </CardContent>
                 </Card>
               </li>

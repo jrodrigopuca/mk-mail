@@ -12,7 +12,6 @@ import {
   DialogHeadline,
   DialogSupporting,
   IconButton,
-  InfoIcon,
   List,
   ListItem,
   ListItemHeadline,
@@ -32,12 +31,6 @@ import {
   RadioGroup,
   RadioGroupLabel,
   RadioGroupSupporting,
-  RichTooltip,
-  RichTooltipContent,
-  RichTooltipSubhead,
-  RichTooltipSupporting,
-  RichTooltipTrigger,
-  Switch,
   Tooltip,
   TopAppBar,
   TopAppBarLeading,
@@ -53,7 +46,7 @@ import { useMembership } from './membership'
 
 /**
  * The group's supporting pane: about, members (each with a menu: Message, Mute ›) and the user's
- * settings for the group (notifications, mute, leave). Next to the posts from 840 px; on a phone it
+ * settings for the group (notifications, leave). Next to the posts from 840 px; on a phone it
  * is the pane the "Details" button navigates to (its own URL, /groups/<id>/about/), as the
  * PaneScaffold shows one pane at a time below 840 (ADR-0030).
  */
@@ -62,7 +55,6 @@ export function GroupDetailsPane({ group }: { group: Group }) {
   const snackbar = useSnackbar()
   const [joined, setJoined] = useMembership()
   const [notify, setNotify] = useState<NotifyLevel>(group.notify)
-  const [muted, setMuted] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
   const isMember = joined.has(group.id)
 
@@ -136,38 +128,17 @@ export function GroupDetailsPane({ group }: { group: Group }) {
             <h3 id="group-settings-title" className="settings-heading">
               Your settings
             </h3>
-            <div className="radio-with-help">
-              <RadioGroup value={notify} onValueChange={(v) => setNotify(v)} name={`notify-${group.id}`} disabled={muted}>
-                <RadioGroupLabel>Notifications</RadioGroupLabel>
-                <RadioButton value="all">Every post</RadioButton>
-                <RadioButton value="highlights">Highlights</RadioButton>
-                <RadioButton value="none">Off</RadioButton>
-                <RadioGroupSupporting>
-                  {muted ? 'Muted: no notifications until you turn mute off.' : 'Applies to this group only.'}
-                </RadioGroupSupporting>
-              </RadioGroup>
-              <RichTooltip>
-                <RichTooltipTrigger>
-                  <IconButton label="What are highlights?">
-                    <InfoIcon />
-                  </IconButton>
-                </RichTooltipTrigger>
-                <RichTooltipContent>
-                  <RichTooltipSubhead>Highlights</RichTooltipSubhead>
-                  <RichTooltipSupporting>
-                    Posts that mention you, new events and the first post of the day. Everything else waits in the group.
-                  </RichTooltipSupporting>
-                </RichTooltipContent>
-              </RichTooltip>
-            </div>
-            <List aria-label="Mute" className="settings-list">
-              <ListItem>
-                <Switch checked={muted} onChange={(e) => setMuted(e.target.checked)}>
-                  <ListItemHeadline>Mute this group</ListItemHeadline>
-                  <ListItemSupporting>No notifications at all, whatever the level above</ListItemSupporting>
-                </Switch>
-              </ListItem>
-            </List>
+            {/* One control for one question (UX review, finding 14): the level, "Off" included, as
+                Google Chat does. What "Highlights" means is always in view, not behind a tooltip. */}
+            <RadioGroup value={notify} onValueChange={setNotify} name={`notify-${group.id}`}>
+              <RadioGroupLabel>Notifications</RadioGroupLabel>
+              <RadioButton value="all">Every post</RadioButton>
+              <RadioButton value="highlights">Highlights</RadioButton>
+              <RadioButton value="none">Off</RadioButton>
+              <RadioGroupSupporting>
+                Highlights are posts that mention you, new events and the first post of the day. Applies to this group only.
+              </RadioGroupSupporting>
+            </RadioGroup>
             <div>
               <Button variant="outlined" color="error" onClick={() => setLeaveOpen(true)}>
                 Leave group

@@ -524,8 +524,106 @@ del plan). Lo que cambió en mk-mail al actualizar, verificado en Chromium headl
   1)` en lugar de repetir el corte de 52.5rem.
 - **Sin la burbuja del navegador (ADR-0054):** Redactar y New event muestran un solo error, el del campo; sin cambios en la
   app.
-- **Lo que queda de la revisión es de mk-mail** (el contraste de "to me", el estado de leído, la barra de selección, la
-  jerarquía de Groups, el borde común en escritorio y los ajustes chicos): ver el informe de la revisión.
+- **Lo que quedaba de la revisión era de mk-mail:** está en la sección siguiente.
+
+## Los arreglos de la app de la revisión de UX/UI (2026-12-06)
+
+Lo que la revisión le asignó a mk-mail (o a "ambos", en su parte de la app), hecho con piezas y recetas de matekit 0.5.0.
+Verificado sobre el export estático con Playwright (Chrome del sistema) a 390, 840, 1440 y 844 × 390, claro y oscuro,
+sin desborde horizontal de 320 a 1440 y sin avisos en la consola.
+
+- **8, contraste:** "to me", el mensaje sin texto y el texto de la 404 pasan de `outline` a `on-surface-variant`. Medido
+  en "to me" sobre la tarjeta: de 3,51:1 a 7,21:1 en claro y de 3,87:1 a 7,20:1 en oscuro.
+- **4, leídos:** cada hilo tiene `isRead` y la lista usa la regla de Direct Messages: `data-unread` en el `ListItem`, peso
+  *emphasized* en el titular y el resumen, y el resumen en `on-surface`. El nombre del enlace suma ", unread". Abrir un
+  hilo lo marca leído, solo al cambiar de hilo, para que "Mark as unread" sobre el abierto se mantenga. Sin punto ni
+  `Badge`: el `Badge` es `error` (un aviso) y DM lo usa para contar mensajes, que un hilo no cuenta.
+- **3, selección múltiple:** la receta "Acting on the selection". Con filas elegidas, la `TopAppBar` de la lista cambia
+  la búsqueda por cerrar, el conteo y Archive (`ArchiveIcon`), Mark as read (`MarkEmailReadIcon`; con todo leído, Mark as
+  unread con `MailIcon`) y Delete. Cada acción termina en un snackbar con Undo. Escape limpia, el foco vuelve a la lista
+  con `flushSync` y el conteo sale de un `role="status"` que está siempre en la página. Si se archiva el hilo abierto
+  con dos paneles, el detalle pasa al siguiente. El estado vive en `components/inbox/InboxStore.tsx`, que comparte el
+  menú "More options" del detalle: ahora sí marca como no leído, archiva y borra.
+- **5, búsqueda:** `includes` en asunto, nombres y cuerpos. Cada resultado muestra el fragmento que coincide, con la
+  coincidencia en `<mark>` (`primary`, peso *emphasized*). El vacío dice `No emails match "…"` y qué probar.
+- **9, teclado:** un enlace "Skip to message" (`Button` tonal dentro de `VisuallyHidden revealOnFocus`) antes de la
+  lista, solo con el detalle a la vista. Lleva el punto de partida del foco a `#email-detail`.
+- **10 (hallazgo 8 reabierto), adjuntos:** la receta "Attachments as rows". Cada archivo es una fila de `List` con
+  `AttachFileIcon`, el nombre y "84 KB · Not included in this demo". No tiene borde, contenedor, ícono final ni estados,
+  porque no se puede tocar. La regla `.attachment` con forma de chip se borró.
+- **16, el hilo:** los mensajes anteriores son filas plegadas (el acordeón de `List`, `<details>` nativo, en el Server
+  Component), con la hora, el remitente y la primera línea. El más nuevo queda abierto en su `Card`.
+- **7, "Joined":** en Joined, la tarjeta no tiene botón: toda la tarjeta abre el grupo y salir queda en About, con su
+  confirmación, como único camino. En Discover, "Join" es un `Button` tonal (énfasis medio, debajo del título) que actúa
+  enseguida y ofrece Undo. Unirse es barato y se puede deshacer; salir no lleva toggle.
+- **14, notificaciones:** un solo `RadioGroup` (Every post, Highlights, Off), como Google Chat. Se fue el switch "Mute",
+  que pisaba a "Off". La explicación de Highlights pasa a `RadioGroupSupporting`, siempre visible, en lugar del
+  `RichTooltip` lejos de la opción. La app ya no usa `RichTooltip`.
+- **11, un borde de inicio:** `.articles` y `.groups` conservan su ancho máximo, pero dejan de centrarse. Medido a 1440:
+  el título de la barra, las pestañas, "Featured", el filtro de Groups y las tarjetas arrancan en x = 112. **El artículo
+  es la excepción** (decidido con el dueño el 2026-12-06): un texto largo se lee mejor en una columna centrada, así que
+  `.reader` y `.related` se centran en 42rem, con el título como `h1` dentro de la columna y una `TopAppBar` small solo
+  con volver y las acciones. A 1440, el título queda a 344 de cada lado del panel.
+- **12, el carrusel:** las flechas se ocultan solas y el texto ya no se corta (las dos cosas vienen en matekit 0.5.0). Para
+  el espacio vacío, un cuarto artículo destacado: a 1440, el hero muestra cuatro ítems grandes y deja libre solo el lugar
+  del chico, como Compose (ver el hallazgo 42).
+- **B9:** con la fila Featured a la vista, Latest no repite sus artículos.
+- **13, teléfono acostado:** con dos paneles y la barra, el `ExtendedFab` de la barra queda contraído a su ícono
+  (`usePaneScaffold().panes`).
+- **17, el FAB por sección:** `DESTINATIONS[i].fab` lo leen el rail y la barra: Compose en Inbox, el menú en Groups y
+  ninguno en Articles y DM. Compose sigue en el rail expandido, como el cajón de Reply.
+- **15:** los posts del grupo, enteros (`--mk-list-item-supporting-lines: none`).
+- **B1:** `align="top"` en las filas de DM: la hora queda en la línea del titular, con badge o sin él.
+- **B2:** `GroupAddIcon`, `EventIcon` y `PersonAddIcon` en el menú del FAB.
+- **B5:** Invite people sigue la receta "A form in a side sheet": el formulario con 24 a los lados (el `Select` y las
+  casillas comparten el borde de las acciones, x = 1144 a 1440), el botón de enviar con `form` y un `Select` de grupo.
+  Se abre desde la grilla, así que el texto dice a qué grupo.
+- **B6:** en Saved vacío no se muestran los filtros, y "Browse articles" es tonal.
+- **B7:** `app/icon.svg` (la marca del mate de los avatares); Next lo publica con el `basePath`.
+- **B8:** una sola regla de tiempo (`formatTime` en `lib/data.ts`, con un "ahora" fijo, miércoles 10:40):
+  - relativo hasta una hora;
+  - después, la hora;
+  - "Yesterday";
+  - el día de la semana.
+
+  Los posts de los grupos siguen la misma regla.
+- **Sin cambios:**
+  - **B4:** es gusto, y Settings muestra a propósito tres controles distintos.
+  - **B10:** Compose tampoco pone scrim.
+  - **6:** resuelto por matekit 0.5.0, sin tocar la app.
+  - **B3:** resuelto por matekit 0.5.0, sin tocar la app.
+
+### 42. El hero del `Carousel` no llena la fila con pocos ítems, y `itemSize` solo acepta px
+
+- **Qué:** con 3 ítems a 1440, el hero arma 4 lugares grandes y uno chico y deja vacío lo que sobra. Compose hace lo mismo
+  (`heroKeylineList`), así que no es un error. Pero para llenar la fila, la app tendría que medir el ancho y pasar un
+  `itemSize` en px desde JavaScript: no hay un valor relativo ni una opción para que los grandes crezcan.
+- **Rodeo:** ninguno en el componente. mk-mail destaca un artículo más (4).
+- **Pedido (baja):** documentar en el Carousel qué pasa con pocos ítems en ventanas anchas. A decidir con un ADR: un modo
+  que reparta el ancho cuando todo entra, que sería apartarse de Compose.
+
+### 43. Doc: en la barra de selección, el primer Escape lo toma el tooltip
+
+- **Qué:** la receta "Acting on the selection" dice que Escape limpia la selección. Con el foco en un botón de la barra
+  que tiene `Tooltip` (como el resto de los `IconButton` de mk-mail), el primer Escape cierra el tooltip (WCAG 1.4.13) y
+  recién el segundo limpia. Desde una casilla de la lista limpia al primero. Es correcto, pero la receta no lo cuenta y
+  su ejemplo no lleva tooltips.
+- **Pedido:** una línea en la receta.
+
+### 44. Doc: "Attachments as rows" dentro de una `Card` o de un acordeón
+
+- **Qué:** la receta muestra la `List` suelta. Dentro de `CardContent`, que trae 16 de relleno, las filas suman sus
+  propios 16, y el ícono queda 16 más adentro que el texto del mensaje. En el contenido de un `ListItemDetails` pasa lo
+  mismo.
+- **Rodeo:** `.attachments { margin-inline: -16px }` (con el token), y solo al inicio dentro del acordeón.
+- **Pedido:** decirlo en la receta, o una variable pública para el relleno de las filas.
+
+### 45. Falta un ícono para "Mark as unread"
+
+- **Qué:** la 0.5.0 sumó `MarkEmailReadIcon`, pero no su par, `mark_email_unread`. La barra de selección pasa a "Mark as
+  unread" cuando todo lo elegido está leído.
+- **Rodeo:** `MailIcon` (el sobre cerrado, como Gmail en la web).
+- **Pedido (baja):** `MarkEmailUnreadIcon`.
 
 ## Lo que anduvo bien (para no perderlo)
 
@@ -582,4 +680,12 @@ del plan). Lo que cambió en mk-mail al actualizar, verificado en Chromium headl
   hidratación).
 - Los TODO de Reply (estrella, responder, componer, más opciones) están implementados con estado
   local, snackbars y el diálogo de redacción.
+- Desde la revisión de UX/UI (2026-12-06), mk-mail se aparta de Reply en cuatro cosas:
+  - el inbox distingue leídos;
+  - la selección tiene acciones;
+  - el hilo pliega los mensajes anteriores;
+  - el contenido ancho arranca en el borde del título en lugar de centrarse.
+
+  Además, el FAB depende de la sección y no del ancho: Articles y DM no tienen, pero Compose sigue en el rail
+  expandido.
 - Next.js agregó `esModuleInterop: true` al `tsconfig.json` en el primer build (requisito de Next).

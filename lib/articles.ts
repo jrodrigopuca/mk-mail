@@ -113,6 +113,7 @@ export const articles: Article[] = [
     author: ilan,
     topic: 'Outdoors',
     date: 'Nov 24',
+    featured: true,
     minutes: 2,
     cover: { tone: 'primary', shapes: ['puffy', 'oval', 'pill'] },
     body: [

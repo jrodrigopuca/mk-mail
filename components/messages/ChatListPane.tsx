@@ -49,7 +49,8 @@ export function ChatListPane({ chats }: { chats: Chat[] }) {
           const unread = store.unreadOf(chat)
           const who = !last ? '' : last.from.isCurrentAccount ? 'You: ' : chat.isGroup ? `${last.from.firstName}: ` : ''
           return (
-            <ListItem key={chat.id} className="chat-item" data-unread={unread > 0 || undefined}>
+            // align="top": the time stays on the headline's line with or without a badge (UX review, B1).
+            <ListItem key={chat.id} align="top" className="chat-item" data-unread={unread > 0 || undefined}>
               <ListItemLeading variant="avatar">
                 <ChatAvatar chat={chat} />
               </ListItemLeading>

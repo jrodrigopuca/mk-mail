@@ -24,6 +24,7 @@ import {
   PaneScaffold,
   SettingsIcon,
   SnackbarHost,
+  usePaneScaffold,
 } from '@matekit/react'
 
 import { ComposeProvider, useCompose } from './compose/ComposeProvider'
@@ -136,13 +137,14 @@ interface NavigationProps {
 
 function Navigation({ pathname, onMenu, onCompose, onInvite, onNewEvent }: NavigationProps) {
   const { atTop } = useComposeFab()
-  const inInbox = DESTINATIONS[0]!.matches(pathname)
-  // Each section has its primary action: Compose in mail, the FAB menu in Groups (rail header and
-  // bar FAB alike); the other sections have none in the bar.
-  const inGroups = pathname.startsWith('/groups')
+  // Each section has one primary action, the same with the rail and with the bar (destinations.tsx).
+  const fab = DESTINATIONS.find((d) => d.matches(pathname))?.fab
+  // A phone in landscape has the bar and two panes: the bar's FAB floats over the detail, so it stays
+  // collapsed to its icon there (UX review, finding 13). Reply's FAB belongs to the list.
+  const twoPanes = (usePaneScaffold()?.panes ?? 1) > 1
   // In a conversation on a phone the bar goes away (Google Messages does the same): with the
   // on-screen keyboard open it would leave almost no room for the messages. The rail stays in
-  // wider windows (matekit 0.2.0, compactLayout="none").
+  // wider windows, and so does the bar in a landscape phone with two panes (matekit 0.5.0).
   const inConversation = /^\/messages\/[^/]+/.test(pathname)
   return (
     // Icons only, like Reply's bar and rail; each label stays as the destination's name.
@@ -151,24 +153,23 @@ function Navigation({ pathname, onMenu, onCompose, onInvite, onNewEvent }: Navig
         <IconButton label="Open navigation" aria-haspopup="dialog" size="md" shape="square" onClick={onMenu}>
           <MenuIcon />
         </IconButton>
-        {inGroups ? (
-          <GroupsFabMenu onInvite={onInvite} onNewEvent={onNewEvent} />
-        ) : (
+        {fab === 'groups' && <GroupsFabMenu onInvite={onInvite} onNewEvent={onNewEvent} />}
+        {fab === 'compose' && (
           <Fab label="Compose" color="tertiary-container" onClick={onCompose}>
             <EditIcon />
           </Fab>
         )}
       </NavigationSuiteHeader>
-      {inGroups && (
+      {fab === 'groups' && (
         <NavigationSuiteBarFab>
           <GroupsFabMenu onInvite={onInvite} onNewEvent={onNewEvent} />
         </NavigationSuiteBarFab>
       )}
-      {/* Reply's extended FAB, only in the inbox and only with the bar; it collapses once the list
-          scrolls. matekit places it above the bar and raises snackbars above both. */}
-      {inInbox && (
+      {/* Reply's extended FAB with the bar; it collapses once the list scrolls. matekit places it
+          above the bar and raises snackbars above both. */}
+      {fab === 'compose' && (
         <NavigationSuiteBarFab>
-          <ExtendedFab color="tertiary-container" expanded={atTop} onClick={onCompose}>
+          <ExtendedFab color="tertiary-container" expanded={atTop && !twoPanes} onClick={onCompose}>
             <EditIcon />
             Compose
           </ExtendedFab>
