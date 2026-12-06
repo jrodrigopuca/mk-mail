@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1)
 
-> **Estado con 0.4.0 (2026-12-05).** mk-mail usa `@matekit/react@0.4.0`. Los números entre
+> **Estado con 0.4.1 (2026-12-05).** mk-mail usa `@matekit/react@0.4.1`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -48,8 +48,8 @@
 > | 36 DialogSupporting fuera de lugar [M41] | **Resuelto en 0.3.0** | Aviso `MK_PART_MISPLACED`; mk-mail ya estaba corregido (ningún aviso en desarrollo) |
 > | 37 Panel de apoyo en el teléfono [M42] | Resuelto (doc 0.3.0) | Receta "Reaching the supporting pane on a phone": una URL por panel, lo que hace mk-mail |
 > | 38 Toggle con texto que cambia [M43] | Resuelto (doc 0.3.0) | Receta "Toggle whose text changes": lo que hace mk-mail |
-> | 39 DateInput sin lugar para un ícono al final | Abierto | El botón de calendario va al lado del campo (`.event-date`) |
-> | 40 Tipos de `Temporal` en la app | Abierto (doc) | `"esnext.temporal"` en `lib` del `tsconfig.json` |
+> | 39 DateInput sin lugar para un ícono al final [M44] | Abierto | El botón de calendario va al lado del campo (`.event-date`) |
+> | 40 Tipos de `Temporal` en la app [M45] | **Resuelto en 0.4.1** | Se sacó `"esnext.temporal"` del `tsconfig.json` (`lib` vuelve a `dom`, `dom.iterable`, `es2023`): `Temporal.Now` en `EventDialog` compila y el build pasa; los tipos llegan por la referencia de `dist/date-value.d.ts` |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -479,7 +479,7 @@ deshabilitados; el 20 elegido llega al campo como "12/20/2026" y "Create" muestr
 - **Pedido:** una parte `DateInputTrailing` (o aceptar un `IconButton` como hijo) que se ubique como el
   ícono final del `TextField`, con el foco y el estado de error del campo.
 
-### 40. Los tipos de `Temporal` no vienen con el paquete
+### 40. Los tipos de `Temporal` no vienen con el paquete — RESUELTO en 0.4.1
 
 - **Qué:** para usar `Temporal` en la app (hoy, con `Temporal.Now.plainDateISO()`, como el ejemplo
   "DateInputInAForm" de la documentación), TypeScript necesita la librería `esnext.temporal`. mk-mail
@@ -487,8 +487,9 @@ deshabilitados; el 20 elegido llega al campo como "12/20/2026" y "Create" muestr
   `skipLibCheck`, el tipo de retorno de `dateValueToPlainDate` (`Temporal.PlainDate`) tampoco se
   resuelve, sin ningún error.
 - **Rodeo:** `"esnext.temporal"` en `lib` de `tsconfig.json`.
-- **Pedido (doc):** que el README y la página del date picker digan que los tipos de `Temporal` se
-  activan con `"esnext.temporal"` en `lib`, o con `target: "esnext"`.
+- **Resuelto en 0.4.1 (M45):** mejor que documentarlo, matekit trae los tipos: `dist/date-value.d.ts`
+  empieza con `/// <reference lib="esnext.temporal" preserve="true" />`, así que importar el paquete
+  alcanza. mk-mail sacó `"esnext.temporal"` de su `tsconfig.json`.
 - **Nota que no es de matekit:** después de cambiar `lib`, el `tsc` incremental de TypeScript 7.0.2
   siguió dando el mismo error hasta borrar `tsconfig.tsbuildinfo`.
 

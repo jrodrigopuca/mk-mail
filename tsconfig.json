@@ -4,8 +4,7 @@
     "lib": [
       "dom",
       "dom.iterable",
-      "es2023",
-      "esnext.temporal"
+      "es2023"
     ],
     "allowJs": false,
     "skipLibCheck": true,
