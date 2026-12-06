@@ -51,7 +51,7 @@
 > | 39 DateInput sin lugar para un ícono al final [M44] | **Resuelto en 0.5.0** | `DateInputTrailing` con el `IconButton` de calendario dentro del campo; se borró la fila `.event-date`. A 390 el botón queda adentro, al final, y al enviar vacío el foco va al campo |
 > | 40 Tipos de `Temporal` en la app [M45] | **Resuelto en 0.4.1** | Se sacó `"esnext.temporal"` del `tsconfig.json` (`lib` vuelve a `dom`, `dom.iterable`, `es2023`): `Temporal.Now` en `EventDialog` compila y el build pasa; los tipos llegan por la referencia de `dist/date-value.d.ts` |
 > | 41 Título de la barra con la flecha oculta [M46] | **Resuelto en 0.5.0** | Sin cambios en la app: el título sigue al ícono que se dibuja |
-> | 42 Hero del Carousel con pocos ítems [M48] | Abierto (doc; modo nuevo con ADR si hace falta) | Un cuarto artículo destacado |
+> | 42 Hero del Carousel con pocos ítems [M48] | Documentado en matekit (sin publicar); el modo que reparta el ancho, sin decidir | Un cuarto artículo destacado |
 > | 43 Escape y tooltip en la barra de selección [M49] | Abierto (doc) | Sin rodeo: el comportamiento es correcto |
 > | 44 Adjuntos como filas dentro de una Card [M50] | Abierto (doc) | Margen negativo con el token en `.attachments` |
 > | 45 Falta `MarkEmailUnreadIcon` [M51] | Abierto | `MailIcon` |
