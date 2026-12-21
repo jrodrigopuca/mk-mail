@@ -70,9 +70,24 @@ pnpm build        # writes out/, one HTML file per route and per email
 pnpm serve        # serves out/ at http://localhost:4173/mk-mail/, like GitHub Pages
 ```
 
+## Test
+
+[Playwright](https://playwright.dev/) runs the flows of the app on the static export, in an emulated
+Android phone (Chromium), iPhone and iPad (WebKit) and a desktop window. Any error or warning in the
+console fails the test too.
+
+```sh
+pnpm exec playwright install chromium webkit   # once
+pnpm build        # the tests use out/
+pnpm test         # or: pnpm test --project iphone, pnpm test inbox
+```
+
+What emulation cannot show (the on-screen keyboard, safe areas, screen readers, the feel of a drag) is in
+`docs/device-checklist.md`.
+
 ## Deploy
 
-`.github/workflows/pages.yml` builds on every push to `main` and deploys `out/` to GitHub Pages.
+`.github/workflows/pages.yml` builds and tests on every push to `main` and deploys `out/` to GitHub Pages.
 Enable it once in the repository: **Settings → Pages → Build and deployment → Source: GitHub
 Actions**. The site is then published at `https://<owner>.github.io/mk-mail/`.
 
@@ -99,6 +114,7 @@ components/
   detail/                    email detail pane (server) with small client islands
   compose/                   compose dialog and time picker
   messages/                  conversation list, conversation view, chat store
+tests/                       Playwright tests, one file per section
 lib/data.ts                  sample accounts and emails (fictional)
 lib/chats.ts                 sample conversations (fictional)
 lib/articles.ts              sample articles (fictional)

@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0)
 
-> **Estado con 0.6.1 (2026-12-06).** mk-mail usa `@matekit/react@0.6.1`. Los números entre
+> **Estado con 0.7.0 (2026-12-21).** mk-mail usa `@matekit/react@0.7.0`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -57,6 +57,9 @@
 > | 45 Falta `MarkEmailUnreadIcon` [M51] | **Resuelto en 0.6.0** | La barra de selección usa `MarkEmailUnreadIcon` |
 > | 46 Diálogo anidado que cierra al de afuera | **Resuelto en 0.6.1** | Sin rodeo: hallado al pasar "New event" a `DateInputCalendar` |
 > | 47 `DateInputCalendar` con una fecha que no se puede elegir | **Resuelto en 0.6.1** | Sin rodeo: el mismo caso que mk-mail corregía a mano |
+> | 48 `Text adaptive` en el título de un artículo | Documentado en 0.7.0 (página Text) | Sin `adaptive`: `headline-medium` fijo |
+> | 49 `Tooltip` con el hijo como `React.lazy` | **Abierto (error)** | Rompía "Group details" en el teléfono. Rodeo: `GroupMainPane` es cliente |
+> | 50 `ButtonGroup` connected más ancho que la ventana | Abierto | Settings a 320 px. Rodeo: menos relleno bajo 24rem |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -652,6 +655,50 @@ del borrador con una fecha pasada) a un solo `<DateInputCalendar />`: en escrito
 - **Arreglo en matekit 0.6.1:** el borrador arranca en el valor solo si el calendario lo deja elegir.
 - **Verificado:** a 390, con y sin fecha previa, la cabecera dice "Selected date", el 20 llega como "12/20/2026" y Create
   muestra el snackbar; a 1440, la tarjeta pegada hace lo mismo.
+
+## Títulos con `Text` (matekit 0.7.0, 2026-12-21)
+
+Los 13 títulos que mk-mail armaba con `<h1>` a `<h3>` y los tokens en `app/app.css` pasaron a `Text` (ADR-0059): los de
+Settings, Groups, Articles y "Page not found". El CSS conserva solo el color y los márgenes.
+
+- **Verificado** en Chrome contra la 0.6.1, en 12 rutas a 390, 700, 1000 y 1440 (claro) y a 390 y 1440 (oscuro): cambiar
+  solo la versión no cambia nada (los paneles son ahora contenedores, y mk-mail no tiene `@container` de tamaño sin
+  nombre). Con `Text`, lo único que cambia es el espaciado entre letras de Title Medium: 0,15 px, el del kit, que el
+  `font:` a mano omitía.
+- **Sin pasar a `Text`:** los textos dentro de otro texto (autor y fecha), los que escalan con "Text size" y los
+  subtítulos del cuerpo del artículo.
+
+### 48. `adaptive` en el título de un artículo pierde la jerarquía en el teléfono
+
+- **Qué:** con `variant="display-small" adaptive`, el título del artículo mide 36 px con el panel de 888 y de 1328, y
+  22 px con el de 390 y de 588: lo mismo que los subtítulos del cuerpo (`title-large`).
+- **Es lo esperado:** la escalera termina en `title-large`, y la página de `Text` pide `title-medium` o menos debajo de un
+  título adaptable. Acá se prefirió dejar los subtítulos y un título fijo en `headline-medium`.
+
+## Las pruebas automáticas (matekit 0.7.0, 2026-12-21)
+
+Al sumar Playwright (`tests/`, en el CI antes de publicar el sitio) aparecieron dos cosas.
+
+### 49. `Tooltip` lanza un error si el hijo llega como `React.lazy`
+
+- **Qué:** en un teléfono, tocar "Group details" en un grupo cambiaba la página por "This page couldn't load", con
+  `MK_TRIGGER_NOT_ELEMENT` del `Tooltip`. Abrir la URL directamente andaba bien.
+- **Por qué:** `GroupMainPane` era un Server Component con `<Tooltip><IconButton … /></Tooltip>`. En una navegación
+  del cliente, React puede entregar el elemento envuelto en un `lazy` si el módulo del hijo todavía no está listo, y
+  `isValidElement` da falso. Depende de cómo Next reparte los módulos: no pasaba con la 0.6.1, ni con la 0.7.0 sola, y
+  empezó al sumar `Text` en siete archivos. El sitio publicado no lo tuvo.
+- **Verificado:** registrando el hijo se vio `Symbol(react.lazy)`; fallaba 4 de 4 veces, y 0 de 4 con el `Tooltip`
+  desenvolviéndolo (`use(child._payload)`) o con el panel como cliente.
+- **Rodeo:** `'use client'` en `GroupMainPane`, el único Server Component de la app con un `Tooltip`.
+- **Para matekit:** aceptar el `lazy` en `Tooltip`. Por lectura, `RichTooltip`, `MenuTrigger` y la prop `render` hacen
+  la misma comprobación; falta reproducirlo en ellos.
+
+### 50. El `ButtonGroup` connected no entra en 320 px con cuatro opciones
+
+- **Qué:** "Contrast" mide 322 px y en una ventana de 320 hay 288: Settings se desplazaba 18 px hacia el costado
+  (WCAG 1.4.10).
+- **Rodeo:** en `app/app.css`, relleno de 8 px en esos botones por debajo de 24rem.
+- **Para matekit:** decidir si se achica, si se desplaza o si se documenta cuántas opciones entran.
 
 ## Lo que anduvo bien (para no perderlo)
 
