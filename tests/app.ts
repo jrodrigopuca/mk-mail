@@ -19,6 +19,8 @@ export const test = base.extend<{ app: App; cleanConsole: void }>({
         if (/status of 404/.test(text)) return
         // WebKit's words for a prefetch cut short by leaving the page (Next's links prefetch).
         if (/due to access control checks/.test(text)) return
+        // On purpose, for Android (app/layout.tsx); WebKit says it does not know it (on Linux, not on macOS).
+        if (/^Viewport argument key "interactive-widget" not recognized/.test(text)) return
         problems.push(text)
       }
       page.on('pageerror', (e) => add(String(e)))
