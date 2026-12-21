@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Button } from '@matekit/react'
+import { Button, Text } from '@matekit/react'
 
 import { articles, FOLLOWING, type Article } from '@/lib/articles'
 
@@ -31,10 +31,10 @@ export function ArticleFeed({ tab }: { tab: FeedTab }) {
   return (
     <>
       {withFeatured && <FeaturedStrip articles={articles.filter((a) => a.featured)} />}
-      <h2 className="feed-title">
+      <Text variant="title-large" level={2} className="feed-title">
         {tab === 'saved' ? 'Saved articles' : tab === 'following' ? 'From people you follow' : 'Latest'}
         {topics.length > 0 && ` · ${topics.join(', ')}`}
-      </h2>
+      </Text>
       {shown.length > 0 ? (
         <ul className="article-grid" aria-label="Articles">
           {shown.map((a) => (

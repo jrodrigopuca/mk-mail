@@ -43,6 +43,7 @@ import {
   Slider,
   SliderLabel,
   Switch,
+  Text,
   Tooltip,
   TopAppBar,
   TopAppBarLeading,
@@ -116,9 +117,9 @@ export function SettingsPane() {
       <div className="settings">
         {/* --- Account --- */}
         <section aria-labelledby="settings-account" className="settings-section">
-          <h2 id="settings-account" className="settings-heading">
+          <Text variant="title-medium" level={2} id="settings-account" className="settings-heading">
             Account
-          </h2>
+          </Text>
           <Card variant="outlined">
             <CardHeader>
               <Avatar account={currentAccount} />
@@ -140,9 +141,9 @@ export function SettingsPane() {
 
         {/* --- Appearance --- */}
         <section aria-labelledby="settings-appearance" className="settings-section">
-          <h2 id="settings-appearance" className="settings-heading">
+          <Text variant="title-medium" level={2} id="settings-appearance" className="settings-heading">
             Appearance
-          </h2>
+          </Text>
           <RadioGroup value={a.theme} onValueChange={(v) => setAppearance({ theme: v })} name="theme">
             <RadioGroupLabel>Theme</RadioGroupLabel>
             <RadioButton value="system">System default</RadioButton>
@@ -194,9 +195,9 @@ export function SettingsPane() {
 
         {/* --- Reading --- */}
         <section aria-labelledby="settings-reading" className="settings-section">
-          <h2 id="settings-reading" className="settings-heading">
+          <Text variant="title-medium" level={2} id="settings-reading" className="settings-heading">
             Reading
-          </h2>
+          </Text>
           <Slider
             min={TEXT_SCALE.min}
             max={TEXT_SCALE.max}
@@ -217,9 +218,9 @@ export function SettingsPane() {
 
         {/* --- Notifications --- */}
         <section aria-labelledby="settings-notifications" className="settings-section">
-          <h2 id="settings-notifications" className="settings-heading">
+          <Text variant="title-medium" level={2} id="settings-notifications" className="settings-heading">
             Notifications
-          </h2>
+          </Text>
           <List aria-labelledby="settings-notifications" className="settings-list">
             <ListItem>
               <Switch checked={n.newMail} onChange={(e) => setNotifications({ newMail: e.target.checked })}>
@@ -302,9 +303,9 @@ export function SettingsPane() {
 
         {/* --- Storage --- */}
         <section aria-labelledby="settings-storage" className="settings-section">
-          <h2 id="settings-storage" className="settings-heading">
+          <Text variant="title-medium" level={2} id="settings-storage" className="settings-heading">
             Storage
-          </h2>
+          </Text>
           <LinearProgressIndicator label="Storage used" value={usedGb / TOTAL_GB} />
           <p className="settings-text">
             {usedGb} GB of {TOTAL_GB} GB used

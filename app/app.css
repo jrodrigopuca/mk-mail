@@ -184,10 +184,7 @@ body {
 }
 
 .coming-soon-title {
-  margin: 0;
   color: var(--md-sys-color-primary);
-  font: var(--md-sys-typescale-title-large-weight) var(--md-sys-typescale-title-large-size) / var(--md-sys-typescale-title-large-line-height)
-    var(--md-sys-typescale-title-large-font);
 }
 
 .coming-soon-text {
@@ -414,10 +411,7 @@ body {
 }
 
 .settings-heading {
-  margin: 0;
   color: var(--md-sys-color-primary);
-  font: var(--md-sys-typescale-title-medium-weight) var(--md-sys-typescale-title-medium-size) / var(--md-sys-typescale-title-medium-line-height)
-    var(--md-sys-typescale-title-medium-font);
 }
 
 .settings-label {
@@ -450,6 +444,13 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--md-sys-space-100);
+}
+
+/* The four contrast options in one line down to 320 px (matekit finding 50). */
+@media (width < 24rem) {
+  .settings-group .mk-button {
+    padding-inline: var(--md-sys-space-100);
+  }
 }
 
 .settings-list {
@@ -492,8 +493,6 @@ body {
 .feed-title,
 .featured-title {
   margin: var(--md-sys-space-100) 0 0;
-  font: var(--md-sys-typescale-title-large-weight) var(--md-sys-typescale-title-large-size) / var(--md-sys-typescale-title-large-line-height)
-    var(--md-sys-typescale-title-large-font);
 }
 
 .article-grid {
@@ -693,8 +692,6 @@ body {
 .reader-title {
   margin: 0 0 var(--md-sys-space-300);
   color: var(--md-sys-color-on-surface);
-  font: var(--md-sys-typescale-headline-medium-weight) var(--md-sys-typescale-headline-medium-size) / var(--md-sys-typescale-headline-medium-line-height)
-    var(--md-sys-typescale-headline-medium-font);
   text-wrap: balance;
 }
 

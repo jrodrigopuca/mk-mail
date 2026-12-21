@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Carousel, CarouselItem, CarouselItemText, CarouselNext, CarouselPrevious } from '@matekit/react'
+import { Carousel, CarouselItem, CarouselItemText, CarouselNext, CarouselPrevious, Text } from '@matekit/react'
 
 import { articleHref, type Article } from '@/lib/articles'
 
@@ -16,9 +16,9 @@ export function FeaturedStrip({ articles }: { articles: Article[] }) {
   return (
     <Carousel layout="hero" aria-labelledby="featured-title" className="featured">
       <div className="featured-header">
-        <h2 id="featured-title" className="featured-title">
+        <Text variant="title-large" level={2} id="featured-title" className="featured-title">
           Featured
-        </h2>
+        </Text>
         <div className="featured-controls">
           <CarouselPrevious />
           <CarouselNext />

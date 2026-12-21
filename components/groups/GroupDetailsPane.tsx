@@ -31,6 +31,7 @@ import {
   RadioGroup,
   RadioGroupLabel,
   RadioGroupSupporting,
+  Text,
   Tooltip,
   TopAppBar,
   TopAppBarLeading,
@@ -81,9 +82,9 @@ export function GroupDetailsPane({ group }: { group: Group }) {
         <p className="settings-text">{group.about}</p>
 
         <section aria-labelledby="members-title" className="settings-section">
-          <h3 id="members-title" className="settings-heading">
+          <Text variant="title-medium" id="members-title" className="settings-heading">
             Members · {group.members.length}
-          </h3>
+          </Text>
           <List aria-labelledby="members-title" className="settings-list">
             {group.members.map((m) => (
               <ListItem key={m.id}>
@@ -125,9 +126,9 @@ export function GroupDetailsPane({ group }: { group: Group }) {
 
         {isMember ? (
           <section aria-labelledby="group-settings-title" className="settings-section">
-            <h3 id="group-settings-title" className="settings-heading">
+            <Text variant="title-medium" id="group-settings-title" className="settings-heading">
               Your settings
-            </h3>
+            </Text>
             {/* One control for one question (UX review, finding 14): the level, "Off" included, as
                 Google Chat does. What "Highlights" means is always in view, not behind a tooltip. */}
             <RadioGroup value={notify} onValueChange={setNotify} name={`notify-${group.id}`}>

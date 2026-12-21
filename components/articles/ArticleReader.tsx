@@ -7,6 +7,7 @@ import {
   LinearProgressIndicator,
   Pane,
   ShareIcon,
+  Text,
   Tooltip,
   TopAppBar,
   TopAppBarActions,
@@ -77,9 +78,9 @@ export function ArticleReader({ article, related }: { article: Article; related:
       </div>
 
       <article className="reader" aria-labelledby="article-title">
-        <h1 id="article-title" className="reader-title">
+        <Text variant="headline-medium" level={1} id="article-title" className="reader-title">
           {article.title}
-        </h1>
+        </Text>
         <CoverArt cover={article.cover} variant="hero" />
         <p className="reader-meta">
           <Avatar account={article.author} size={40} />
@@ -99,9 +100,9 @@ export function ArticleReader({ article, related }: { article: Article; related:
       </article>
 
       <section className="related" aria-labelledby="related-title">
-        <h2 id="related-title" className="feed-title">
+        <Text variant="title-large" level={2} id="related-title" className="feed-title">
           Related
-        </h2>
+        </Text>
         <ul className="article-grid">
           {related.map((a) => (
             <li key={a.slug}>
