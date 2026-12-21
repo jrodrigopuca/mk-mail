@@ -1,5 +1,3 @@
-'use client'
-
 import Link from 'next/link'
 import {
   ArrowBackIcon,
@@ -26,11 +24,8 @@ import { fullName } from '@/lib/data'
 import { groupAboutHref, type Group } from '@/lib/groups'
 
 /**
- * The group's main pane: its posts as a List. The "Details" button opens the supporting pane, and is
- * only needed while the scaffold shows one pane.
- *
- * A client component only for its Tooltips (matekit finding 49): from a Server Component, a client
- * navigation can hand them their button as a React.lazy, and the Tooltip throws.
+ * The group's main pane: its posts as a List (Server Component: nothing here changes). The
+ * "Details" button opens the supporting pane, and is only needed while the scaffold shows one pane.
  */
 export function GroupMainPane({ group }: { group: Group }) {
   return (

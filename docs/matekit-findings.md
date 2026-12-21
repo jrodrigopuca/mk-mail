@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1)
 
-> **Estado con 0.7.0 (2026-12-21).** mk-mail usa `@matekit/react@0.7.0`. Los números entre
+> **Estado con 0.7.1 (2026-12-21).** mk-mail usa `@matekit/react@0.7.1`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -58,7 +58,7 @@
 > | 46 Diálogo anidado que cierra al de afuera | **Resuelto en 0.6.1** | Sin rodeo: hallado al pasar "New event" a `DateInputCalendar` |
 > | 47 `DateInputCalendar` con una fecha que no se puede elegir | **Resuelto en 0.6.1** | Sin rodeo: el mismo caso que mk-mail corregía a mano |
 > | 48 `Text adaptive` en el título de un artículo | Documentado en 0.7.0 (página Text) | Sin `adaptive`: `headline-medium` fijo |
-> | 49 `Tooltip` con el hijo como `React.lazy` | **Abierto (error)** | Rompía "Group details" en el teléfono. Rodeo: `GroupMainPane` es cliente |
+> | 49 `Tooltip` con el hijo como `React.lazy` | **Resuelto en 0.7.1** | Rompía "Group details" en el teléfono. `GroupMainPane` vuelve a ser un Server Component |
 > | 50 `ButtonGroup` connected más ancho que la ventana | Abierto | Settings a 320 px. Rodeo: menos relleno bajo 24rem |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
@@ -679,7 +679,7 @@ Settings, Groups, Articles y "Page not found". El CSS conserva solo el color y l
 
 Al sumar Playwright (`tests/`, en el CI antes de publicar el sitio) aparecieron dos cosas.
 
-### 49. `Tooltip` lanza un error si el hijo llega como `React.lazy`
+### 49. `Tooltip` lanza un error si el hijo llega como `React.lazy` — RESUELTO en 0.7.1
 
 - **Qué:** en un teléfono, tocar "Group details" en un grupo cambiaba la página por "This page couldn't load", con
   `MK_TRIGGER_NOT_ELEMENT` del `Tooltip`. Abrir la URL directamente andaba bien.
@@ -689,9 +689,10 @@ Al sumar Playwright (`tests/`, en el CI antes de publicar el sitio) aparecieron 
   empezó al sumar `Text` en siete archivos. El sitio publicado no lo tuvo.
 - **Verificado:** registrando el hijo se vio `Symbol(react.lazy)`; fallaba 4 de 4 veces, y 0 de 4 con el `Tooltip`
   desenvolviéndolo (`use(child._payload)`) o con el panel como cliente.
-- **Rodeo:** `'use client'` en `GroupMainPane`, el único Server Component de la app con un `Tooltip`.
-- **Para matekit:** aceptar el `lazy` en `Tooltip`. Por lectura, `RichTooltip`, `MenuTrigger` y la prop `render` hacen
-  la misma comprobación; falta reproducirlo en ellos.
+- **Rodeo, ya sacado:** `'use client'` en `GroupMainPane`, el único Server Component de la app con un `Tooltip`.
+- **Arreglo en matekit 0.7.1:** los disparadores (`Tooltip`, `RichTooltipTrigger`, `MenuTrigger`), la prop `render` y el
+  `Pane` actual resuelven el `lazy`. Las pruebas de `render` y de los otros dos disparadores mostraron el mismo error.
+- **Verificado:** sin el rodeo, la prueba de los detalles de un grupo falla con la 0.7.0 y pasa con la 0.7.1.
 
 ### 50. El `ButtonGroup` connected no entra en 320 px con cuatro opciones
 
