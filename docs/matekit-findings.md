@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2)
 
-> **Estado con 0.7.1 (2026-12-21).** mk-mail usa `@matekit/react@0.7.1`. Los números entre
+> **Estado con 0.7.2 (2026-12-21).** mk-mail usa `@matekit/react@0.7.2`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -765,3 +765,9 @@ Al sumar Playwright (`tests/`, en el CI antes de publicar el sitio) aparecieron 
   Además, el FAB depende de la sección y no del ancho: Articles y DM no tienen, pero Compose sigue en el rail
   expandido.
 - Next.js agregó `esModuleInterop: true` al `tsconfig.json` en el primer build (requisito de Next).
+
+## Actualización a matekit 0.7.2 (2026-12-21)
+
+Solo la versión: no hay API nueva ni rodeos que sacar. Los dos arreglos no salieron de esta app, que no los sufría
+(ninguna barra ni grupo tiene acciones ocultas o `inert`), sino de una revisión de matekit: un grupo cuya primera acción
+no se puede enfocar ya no queda fuera del alcance de Tab, y una capa cuya animación de salida se pausa se cierra igual.
