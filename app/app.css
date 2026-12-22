@@ -44,6 +44,10 @@ body {
 }
 
 /* --- Inbox list pane --- */
+/* A row focused with the keyboard stops below the sticky bar (the bar publishes its height on its parent). */
+.mk-pane:has(> .inbox-bar) {
+  scroll-padding-block-start: var(--mk-top-app-bar-collapsed-height, 0px);
+}
 .inbox-bar .mk-search {
   flex: 1;
 }

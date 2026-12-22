@@ -17,7 +17,7 @@ watched from 320 to 1600 px wide and on real devices.
   an Undo `Snackbar`; Escape clears it). A `Search` matches subjects, names and message text
   (full screen on phones, docked below the bar elsewhere), and an `ExtendedFab` collapses on scroll
   (and stays collapsed in a landscape phone with two panes). A "Skip to message" link sits before the
-  list for keyboard users.
+  list for keyboard users, and the arrow keys move between rows and through each row's controls.
 - **Detail:** the newest message as a `Card`, earlier ones as collapsed rows (the `List` accordion),
   attachments as plain `List` rows, and a more-options `Menu` (mark as unread, archive, delete) with
   Undo.

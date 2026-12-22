@@ -254,7 +254,8 @@ export function InboxListPane() {
         </VisuallyHidden>
       )}
 
-      <List variant="segmented" aria-label="Emails" className="email-list" ref={list}>
+      {/* Arrow keys between rows: with three stops per row, Tab alone takes 36 presses to cross 12 emails. */}
+      <List arrowKeys variant="segmented" aria-label="Emails" className="email-list" ref={list}>
         {/* Drafts saved from the compose dialog (client state): opening one reopens compose. */}
         {drafts.map((draft) => (
           <ListItem key={draft.id} align="top" className="email-item">

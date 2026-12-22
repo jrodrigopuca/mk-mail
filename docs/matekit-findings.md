@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2 → 0.8.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2 → 0.8.0 → 0.9.0)
 
-> **Estado con 0.8.0 (2026-12-22).** mk-mail usa `@matekit/react@0.8.0`. Los números entre
+> **Estado con 0.9.0 (2026-12-22).** mk-mail usa `@matekit/react@0.9.0`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -781,3 +781,11 @@ Se sacó el rodeo del hallazgo 50. En Safari, el deslizador del tamaño de letra
 En el CI de la 0.7.2 falló en el iPhone emulado la prueba que reenvía y borra un mensaje. Era de la prueba: el clic en
 "Delete" dejaba el mouse sobre el aviso "Forwarded…", que detiene su tiempo con el puntero encima, y "Message deleted"
 esperaba en la cola. Con el dedo no pasa.
+
+## Actualización a matekit 0.9.0 (2026-12-22)
+
+La bandeja usa `List arrowKeys` (pedido de la revisión de UX/UI, M47): ↑ y ↓ van de correo en correo, y ← y → recorren
+la casilla, el enlace y la estrella. Tab sigue parando en cada control: cruzar los 12 correos sin flechas son 36.
+
+La barra fija tapaba la fila enfocada al subir, también con Mayús+Tab y desde antes. Se arregló en `app/app.css` con
+`scroll-padding-block-start` en el panel, con el alto que publica la `TopAppBar`.

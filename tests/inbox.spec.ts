@@ -100,3 +100,23 @@ test('archiving the open email moves on, and Undo brings it back', async ({ page
   await expect(page).toHaveURL(/\/inbox\/4\/$/)
   await expect(page.locator('#email-title')).toHaveText('Coast trip')
 })
+
+test('the arrow keys move between rows and inside them, and the bar never covers the focused row', async ({ page, app }) => {
+  await app.open('')
+  const rows = page.getByRole('list', { name: 'Emails' }).locator(':scope > li')
+  const last = (await rows.count()) - 1
+  const link = (i: number) => rows.nth(i).getByRole('link')
+  await link(0).focus()
+  for (let i = 1; i <= last; i++) await page.keyboard.press('ArrowDown')
+  await expect(link(last)).toBeFocused()
+  for (let i = last - 1; i >= 0; i--) {
+    await page.keyboard.press('ArrowUp')
+    await expect(link(i)).toBeFocused()
+    const bar = await box(page.locator('.inbox-bar'))
+    expect((await box(rows.nth(i))).y, `row ${i}`).toBeGreaterThanOrEqual(bar.y + bar.height - 1)
+  }
+  await page.keyboard.press('ArrowRight')
+  await expect(rows.nth(0).getByRole('button', { name: /^Star / })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(rows.nth(1).getByRole('button', { name: /^Star / })).toBeFocused()
+})
