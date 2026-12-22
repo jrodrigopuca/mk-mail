@@ -446,13 +446,6 @@ body {
   gap: var(--md-sys-space-100);
 }
 
-/* The four contrast options in one line down to 320 px (matekit finding 50). */
-@media (width < 24rem) {
-  .settings-group .mk-button {
-    padding-inline: var(--md-sys-space-100);
-  }
-}
-
 .settings-list {
   margin-inline: calc(-1 * var(--md-sys-space-200));
 }

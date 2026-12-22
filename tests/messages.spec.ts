@@ -93,6 +93,8 @@ test('the menu of a message forwards and deletes, with Undo', async ({ page, app
 
   await options.click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
+  // "Delete" is over the snackbar on a phone: a mouse left there pauses "Forwarded…", and the next one waits.
+  await page.mouse.move(0, 0)
   await expect(bubble(page, 'Both. Always both.')).toHaveCount(0)
   await snackbar(page, 'Message deleted').getByRole('button', { name: 'Undo' }).click()
   await expect(bubble(page, 'Both. Always both.')).toBeVisible()

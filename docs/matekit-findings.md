@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2 → 0.8.0)
 
-> **Estado con 0.7.2 (2026-12-21).** mk-mail usa `@matekit/react@0.7.2`. Los números entre
+> **Estado con 0.8.0 (2026-12-22).** mk-mail usa `@matekit/react@0.8.0`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -59,7 +59,7 @@
 > | 47 `DateInputCalendar` con una fecha que no se puede elegir | **Resuelto en 0.6.1** | Sin rodeo: el mismo caso que mk-mail corregía a mano |
 > | 48 `Text adaptive` en el título de un artículo | Documentado en 0.7.0 (página Text) | Sin `adaptive`: `headline-medium` fijo |
 > | 49 `Tooltip` con el hijo como `React.lazy` | **Resuelto en 0.7.1** | Rompía "Group details" en el teléfono. `GroupMainPane` vuelve a ser un Server Component |
-> | 50 `ButtonGroup` connected más ancho que la ventana | Abierto | Settings a 320 px. Rodeo: menos relleno bajo 24rem |
+> | 50 `ButtonGroup` connected más ancho que la ventana | **Resuelto en 0.8.0** | "Contrast" pasa a dos filas a 320 px; sin rodeo |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -694,12 +694,13 @@ Al sumar Playwright (`tests/`, en el CI antes de publicar el sitio) aparecieron 
   `Pane` actual resuelven el `lazy`. Las pruebas de `render` y de los otros dos disparadores mostraron el mismo error.
 - **Verificado:** sin el rodeo, la prueba de los detalles de un grupo falla con la 0.7.0 y pasa con la 0.7.1.
 
-### 50. El `ButtonGroup` connected no entra en 320 px con cuatro opciones
+### 50. El `ButtonGroup` connected no entra en 320 px con cuatro opciones — RESUELTO en 0.8.0
 
 - **Qué:** "Contrast" mide 322 px y en una ventana de 320 hay 288: Settings se desplazaba 18 px hacia el costado
   (WCAG 1.4.10).
-- **Rodeo:** en `app/app.css`, relleno de 8 px en esos botones por debajo de 24rem.
-- **Para matekit:** decidir si se achica, si se desplaza o si se documenta cuántas opciones entran.
+- **Rodeo, ya sacado:** en `app/app.css`, relleno de 8 px en esos botones por debajo de 24rem. Con el texto al 200 % no
+  alcanzaba: las etiquetas se pisaban.
+- **Arreglo en matekit 0.8.0:** lo que no entra pasa a otra fila, como en Compose (ADR-0031).
 
 ## Lo que anduvo bien (para no perderlo)
 
@@ -771,3 +772,12 @@ Al sumar Playwright (`tests/`, en el CI antes de publicar el sitio) aparecieron 
 Solo la versión: no hay API nueva ni rodeos que sacar. Los dos arreglos no salieron de esta app, que no los sufría
 (ninguna barra ni grupo tiene acciones ocultas o `inert`), sino de una revisión de matekit: un grupo cuya primera acción
 no se puede enfocar ya no queda fuera del alcance de Tab, y una capa cuya animación de salida se pausa se cierra igual.
+
+## Actualización a matekit 0.8.0 (2026-12-22)
+
+Se sacó el rodeo del hallazgo 50. En Safari, el deslizador del tamaño de letra ya no pierde el indicador al arrastrar
+(arreglo del `Slider`, que no se había visto en esta app).
+
+En el CI de la 0.7.2 falló en el iPhone emulado la prueba que reenvía y borra un mensaje. Era de la prueba: el clic en
+"Delete" dejaba el mouse sobre el aviso "Forwarded…", que detiene su tiempo con el puntero encima, y "Message deleted"
+esperaba en la cola. Con el dedo no pasa.
