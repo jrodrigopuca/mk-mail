@@ -51,9 +51,16 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
   const [date, setDate] = useState('')
   // Today comes from the browser when the dialog opens (the static HTML is built on another day).
   const [today, setToday] = useState('')
+  // The calendar needs Temporal, and Safari before 27.3 has none: there, the date is only typed.
+  const [hasCalendar, setHasCalendar] = useState(false)
 
   useEffect(() => {
-    if (open) setToday(Temporal.Now.plainDateISO().toString())
+    if (!open) return
+    // The local date (toISOString would give the UTC one), without Temporal.
+    const now = new Date()
+    const two = (n: number) => String(n).padStart(2, '0')
+    setToday(`${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`)
+    setHasCalendar('Temporal' in globalThis)
   }, [open])
 
   const close = () => {
@@ -98,7 +105,7 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
               </Select>
               <DateInput name="date" required value={date} onValueChange={setDate} min={today || undefined} className="compose-field">
                 <DateInputLabel>Date</DateInputLabel>
-                <DateInputCalendar />
+                {hasCalendar && <DateInputCalendar />}
                 <DateInputSupporting>Today or later</DateInputSupporting>
               </DateInput>
             </Stack>

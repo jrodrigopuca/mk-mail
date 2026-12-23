@@ -95,3 +95,18 @@ test('leaving a group asks first', async ({ page, app }) => {
   await alert.getByRole('button', { name: 'Leave' }).click()
   await expect(page.getByRole('button', { name: 'Join group' })).toBeVisible()
 })
+
+test('without Temporal (Safari before 27.3), New event opens and takes a typed date', async ({ page, app }) => {
+  await page.addInitScript(() => {
+    delete (globalThis as { Temporal?: unknown }).Temporal
+  })
+  await app.open('groups/')
+  await create(page, 'New event')
+  const dialog = page.getByRole('dialog', { name: 'New event' })
+  await dialog.getByRole('textbox', { name: 'Title' }).fill('Trail day')
+  // The calendar needs Temporal: its button is not there, and the date is typed.
+  await expect(dialog.getByRole('button', { name: /calendar|date/i })).toHaveCount(0)
+  await dialog.getByRole('textbox', { name: 'Date' }).fill(`12/31/${new Date().getFullYear() + 1}`)
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  await expect(snackbar(page, /"Trail day" added to .* on .* 31/)).toBeVisible()
+})

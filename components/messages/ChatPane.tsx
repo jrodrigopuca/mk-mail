@@ -81,6 +81,7 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
   const snackbar = useSnackbar()
   const routeSignal = useRouteSignal()
   const paneRef = useRef<HTMLElement>(null)
+  const dockRef = useRef<HTMLDivElement>(null)
   const [text, setText] = useState('')
   const [scheduleOpen, setScheduleOpen] = useState(false)
   const [newBelow, setNewBelow] = useState(false)
@@ -111,6 +112,28 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
     scrollToBottom()
     if (isCurrent) store.markRead(chat)
   }, [chat.id, isCurrent])
+
+  // Keep the end in view when the room for messages changes: the field grows with the text, or the on-screen
+  // keyboard opens. Only for who was at the end. Engines with scroll anchoring already do it for the field.
+  const atEnd = useRef(true)
+  useEffect(() => {
+    const pane = paneRef.current
+    const dock = dockRef.current
+    if (!pane || !dock) return
+    const onScroll = () => {
+      atEnd.current = isNearBottom()
+    }
+    const observer = new ResizeObserver(() => {
+      if (atEnd.current) scrollToBottom()
+    })
+    pane.addEventListener('scroll', onScroll, { passive: true })
+    observer.observe(pane)
+    observer.observe(dock)
+    return () => {
+      pane.removeEventListener('scroll', onScroll)
+      observer.disconnect()
+    }
+  }, [chat.id])
 
   // The typing demo: after a moment the message arrives. Follow it only if the user is at the
   // bottom; otherwise keep the position and offer "New messages".
@@ -257,7 +280,7 @@ export function ChatPane({ chat, isCurrent }: { chat: Chat; isCurrent: boolean }
 
       {/* matekit's ToolbarDock: the sticky bottom of the pane, with the suggestions and the
           "New messages" button right above the docked composer. */}
-      <ToolbarDock>
+      <ToolbarDock ref={dockRef}>
         {newBelow && (
           <div className="new-below">
             <Button variant="tonal" size="sm" onClick={() => scrollToBottom('smooth')}>

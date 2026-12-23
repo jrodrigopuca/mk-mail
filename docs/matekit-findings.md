@@ -60,6 +60,8 @@
 > | 48 `Text adaptive` en el título de un artículo | Documentado en 0.7.0 (página Text) | Sin `adaptive`: `headline-medium` fijo |
 > | 49 `Tooltip` con el hijo como `React.lazy` | **Resuelto en 0.7.1** | Rompía "Group details" en el teléfono. `GroupMainPane` vuelve a ser un Server Component |
 > | 50 `ButtonGroup` connected más ancho que la ventana | **Resuelto en 0.8.0** | "Contrast" pasa a dos filas a 320 px; sin rodeo |
+> | 51 `DateInputCalendar` rompe la página sin `Temporal` | Abierto | iPhone 16 real. Rodeo: sin `Temporal` no se dibuja |
+> | 52 `Tooltip` de un enlace en iPhone: sale el menú del sistema | Abierto | iPhone 16 real; sin rodeo |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -789,3 +791,31 @@ la casilla, el enlace y la estrella. Tab sigue parando en cada control: cruzar l
 
 La barra fija tapaba la fila enfocada al subir, también con Mayús+Tab y desde antes. Se arregló en `app/app.css` con
 `scroll-padding-block-start` en el panel, con el alto que publica la `TopAppBar`.
+
+## Prueba en un iPhone real (2026-12-23)
+
+iPhone 16 con Chrome y Safari, manejado con iPhone Mirroring: no muestra el teclado en pantalla, no gira y no dejó
+comprobar VoiceOver, así que esos puntos siguen pendientes en el teléfono en la mano.
+
+- **"New event" no abría** ("This page couldn't load"): ese Safari no tiene `Temporal`, y el diálogo lo usaba para la
+  fecha de hoy. Es de la app: ahora usa `Date`, y sin `Temporal` la fecha se escribe (hallazgo 51).
+- **El campo del chat tapaba el último mensaje al crecer.** Es de la app: contaba con que el navegador mantuviera el final
+  a la vista (*scroll anchoring*), y ese Safari no lo hace. `ChatPane` lo hace ahora, también si el teclado quita lugar.
+- Las dos tienen prueba, que imita a ese Safari en los cuatro dispositivos.
+- Con la letra al máximo, Compose flota sobre la lista (es un botón flotante; la lista se desplaza) y "New message" ocupa
+  dos renglones. Las dos cosas son a propósito.
+- La app agregada a la pantalla de inicio no comparte los ajustes con el navegador: iOS les da almacenamientos distintos.
+
+### 51. `DateInputCalendar` rompe la página en un navegador sin `Temporal`
+
+- **Qué:** el campo de fecha anda sin `Temporal`, pero al abrir el calendario el `DatePicker` lanza
+  `MK_TEMPORAL_UNAVAILABLE` y, sin un límite de error, cae la página entera.
+- **Rodeo:** en `EventDialog`, el botón del calendario se dibuja solo si hay `Temporal`.
+- **Para matekit:** que el botón no aparezca solo, ya que la fecha se puede escribir. El ADR-0052 previó revisarlo si
+  Safari de iOS resultaba sin `Temporal`.
+
+### 52. La pulsación larga en un enlace con `Tooltip` abre el menú del sistema en iPhone
+
+- **Qué:** en "Back to conversations" sale el menú del enlace y no la etiqueta. El `Tooltip` cancela el evento
+  `contextmenu`, que Safari de iOS no parece emitir (falta confirmarlo en el equipo).
+- **Para matekit:** decidir si gana la etiqueta (`-webkit-touch-callout: none`) o el menú, que deja abrir en otra pestaña.

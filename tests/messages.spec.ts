@@ -57,6 +57,22 @@ test('the field grows to five lines, then scrolls', async ({ page, app }) => {
   expect(await composer(page).evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(0)
 })
 
+test('the last message stays in view when the field grows or the keyboard takes room', async ({ page, app, viewport }) => {
+  await app.open('messages/yuki/')
+  // Newer engines keep the end in view by themselves (scroll anchoring); the Safari of many iPhones does not.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important }' })
+  await expect.poll(() => fromEnd(page)).toBeLessThanOrEqual(1)
+  await composer(page).fill('1\n2\n3\n4\n5')
+  await expect.poll(() => fromEnd(page)).toBeLessThanOrEqual(1)
+  await page.setViewportSize({ width: viewport!.width, height: 420 })
+  await expect.poll(() => fromEnd(page)).toBeLessThanOrEqual(1)
+  // Someone reading above is not moved.
+  await page.locator('.chat-pane').evaluate((e) => e.scrollTo(0, 0))
+  await composer(page).fill('')
+  await page.waitForTimeout(300)
+  expect(await page.locator('.chat-pane').evaluate((e) => e.scrollTop)).toBe(0)
+})
+
 test('a message that arrives is announced once and followed', async ({ page, app }) => {
   await app.open('messages/ilan/')
   await expect(page.getByText('Ilan is typing…')).toBeVisible()
