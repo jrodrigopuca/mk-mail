@@ -60,7 +60,7 @@
 > | 48 `Text adaptive` en el título de un artículo | Documentado en 0.7.0 (página Text) | Sin `adaptive`: `headline-medium` fijo |
 > | 49 `Tooltip` con el hijo como `React.lazy` | **Resuelto en 0.7.1** | Rompía "Group details" en el teléfono. `GroupMainPane` vuelve a ser un Server Component |
 > | 50 `ButtonGroup` connected más ancho que la ventana | **Resuelto en 0.8.0** | "Contrast" pasa a dos filas a 320 px; sin rodeo |
-> | 51 `DateInputCalendar` rompe la página sin `Temporal` | Abierto | iPhone 16 real. Rodeo: sin `Temporal` no se dibuja |
+> | 51 `DateInputCalendar` rompe la página sin `Temporal` | **Resuelto en mk-mail** | iPhone 16 real. Con el polyfill `temporalito`, del autor; falta verlo en el iPhone |
 > | 52 `Tooltip` de un enlace en iPhone: sale el menú del sistema | Abierto | iPhone 16 real; sin rodeo |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
@@ -798,7 +798,7 @@ iPhone 16 con Chrome y Safari, manejado con iPhone Mirroring: no muestra el tecl
 comprobar VoiceOver, así que esos puntos siguen pendientes en el teléfono en la mano.
 
 - **"New event" no abría** ("This page couldn't load"): ese Safari no tiene `Temporal`, y el diálogo lo usaba para la
-  fecha de hoy. Es de la app: ahora usa `Date`, y sin `Temporal` la fecha se escribe (hallazgo 51).
+  fecha de hoy. Es de la app: ahora usa `Date` y el formulario abre. El calendario necesita `Temporal`, que ahora carga la app (hallazgo 51).
 - **El campo del chat tapaba el último mensaje al crecer.** Es de la app: contaba con que el navegador mantuviera el final
   a la vista (*scroll anchoring*), y ese Safari no lo hace. `ChatPane` lo hace ahora, también si el teclado quita lugar.
 - Las dos tienen prueba, que imita a ese Safari en los cuatro dispositivos.
@@ -810,9 +810,10 @@ comprobar VoiceOver, así que esos puntos siguen pendientes en el teléfono en l
 
 - **Qué:** el campo de fecha anda sin `Temporal`, pero al abrir el calendario el `DatePicker` lanza
   `MK_TEMPORAL_UNAVAILABLE` y, sin un límite de error, cae la página entera.
-- **Rodeo:** en `EventDialog`, el botón del calendario se dibuja solo si hay `Temporal`.
-- **Para matekit:** que el botón no aparezca solo, ya que la fecha se puede escribir. El ADR-0052 previó revisarlo si
-  Safari de iOS resultaba sin `Temporal`.
+- **Decisión del autor (2026-12-23):** el botón no se oculta, ni en matekit ni acá; el autor crea aparte un polyfill de
+  `Temporal`.
+- **Acá:** `temporalito` 0.1.2 (`temporalito/global`). `EventDialog` lo pide al abrirse solo si falta `Temporal`, y el
+  calendario se abre cuando ya está; si no se pudo bajar, un aviso pide escribir la fecha. Con `Temporal` nativo no se baja.
 
 ### 52. La pulsación larga en un enlace con `Tooltip` abre el menú del sistema en iPhone
 

@@ -20,6 +20,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      temporalito:
+        specifier: 0.1.2
+        version: 0.1.2
     devDependencies:
       '@playwright/test':
         specifier: 1.65.2
@@ -513,6 +516,10 @@ packages:
       babel-plugin-macros:
         optional: true
 
+  temporalito@0.1.2:
+    resolution: {integrity: sha512-r3PmutnnwRmd6/dgimewQMlY1SkRIWYzjRV4FisglDmjQpcgoMS12vYMgkt2k+nML/ijI0fzbrArUm4VQ1cbbw==}
+    engines: {node: '>=22.12'}
+
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -856,6 +863,8 @@ snapshots:
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
+
+  temporalito@0.1.2: {}
 
   tslib@2.9.1: {}
 

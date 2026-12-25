@@ -20,7 +20,8 @@
     "@matekit/react": "0.9.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "temporalito": "0.1.2"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
