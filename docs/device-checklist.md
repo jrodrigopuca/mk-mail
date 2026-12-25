@@ -36,6 +36,23 @@ Con poco tiempo: los puntos en **negrita**, en un solo teléfono.
       conversations"), sale el menú del sistema: es lo esperado.
 - [ ] El control de tamaño de texto (Settings) se mueve con el dedo.
 
+## Deslizar una fila (prototipo de matekit)
+
+Todavía no está en mk-mail: se prueba en el prototipo del ADR-0061 de matekit. En ese repositorio,
+`pnpm exec vite --config playground/vite.config.ts --port 5189 --host --open false`, y en el teléfono
+`http://<ip>:5189/prototypes/swipe/`. Ya anduvo en Android y en un iPad (2026-12-25); falta el iPhone. Copiar las líneas del
+registro, al final de la página: "página adelante: no" quiere decir que la prueba del borde no vale.
+
+- [ ] **Borde derecho:** abrir un correo, "Volver" y deslizar una fila hacia la izquierda empezando bien pegado al borde. Se
+      mueve la fila y Safari no pasa al correo. Si gana Safari, repetir empezando un poco más adentro.
+- [ ] **De derecha a izquierda:** abrir un correo desde la lista, "Volver", activar la opción y deslizar hacia la derecha desde
+      el borde izquierdo. Tiene que haber una página anterior (la flecha de volver de Safari, activa). Safari no vuelve atrás.
+- [ ] Deslizar poco muestra los botones; más de la mitad archiva, y "Deshacer" lo trae de vuelta. Anotar si la distancia
+      para archivar es cómoda, también con el teléfono acostado.
+- [ ] Pasar la mitad y volver antes de soltar: no archiva.
+- [ ] Con una fila abierta, tocar otra solo la cierra.
+- [ ] Desplazar la página con el dedo sobre las filas no abre ninguna.
+
 ## Pantalla y sistema
 
 - [ ] **Zonas seguras:** la barra de navegación y el campo del chat no quedan debajo del indicador de inicio ni dejan un
