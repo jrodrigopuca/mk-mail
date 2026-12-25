@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import {
   Button,
   DateInput,
@@ -37,12 +37,6 @@ function formatEventDate(value: string): string {
   )
 }
 
-// matekit's calendar reads globalThis.Temporal, which Safari has only from 27.3. The polyfill is its own file,
-// downloaded only by the browsers without it.
-async function loadTemporal() {
-  if (!('Temporal' in globalThis)) await import('temporalito/global')
-}
-
 /**
  * "New event" from the Groups FAB menu: matekit's date picker in a real form (0.4.0). The date is a
  * `DateInput` (typed in the locale's order, validated, submitted as "YYYY-MM-DD") with matekit's
@@ -57,15 +51,11 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
   const [date, setDate] = useState('')
   // Today comes from the browser when the dialog opens (the static HTML is built on another day).
   const [today, setToday] = useState('')
-  const [calendarOpen, setCalendarOpen] = useState(false)
-  const isOpen = useRef(open)
-  isOpen.current = open
 
   useEffect(() => {
     if (!open) return
-    // Ahead of time, so the calendar opens at once. If it fails, opening the calendar says so.
-    loadTemporal().catch(() => {})
-    // The local date (toISOString would give the UTC one), without Temporal.
+    // The local date (toISOString would give the UTC one), without Temporal: matekit brings its own (0.10.0), but
+    // does not define the global.
     const now = new Date()
     const two = (n: number) => String(n).padStart(2, '0')
     setToday(`${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`)
@@ -74,22 +64,7 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
   const close = () => {
     setTitle('')
     setDate('')
-    setCalendarOpen(false)
     onClose()
-  }
-
-  // The calendar opens once Temporal is there: without it, matekit throws and the whole page goes down.
-  const changeCalendar = async (next: boolean) => {
-    if (next) {
-      try {
-        await loadTemporal()
-      } catch {
-        void snackbar.show({ message: 'The calendar could not load. Type the date instead' })
-        return
-      }
-      if (!isOpen.current) return
-    }
-    setCalendarOpen(next)
   }
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -128,7 +103,7 @@ export function EventDialog({ open, onClose }: { open: boolean; onClose: () => v
               </Select>
               <DateInput name="date" required value={date} onValueChange={setDate} min={today || undefined} className="compose-field">
                 <DateInputLabel>Date</DateInputLabel>
-                <DateInputCalendar open={calendarOpen} onOpenChange={(next) => void changeCalendar(next)} />
+                <DateInputCalendar />
                 <DateInputSupporting>Today or later</DateInputSupporting>
               </DateInput>
             </Stack>

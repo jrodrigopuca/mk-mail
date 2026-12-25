@@ -96,71 +96,60 @@ test('leaving a group asks first', async ({ page, app }) => {
   await expect(page.getByRole('button', { name: 'Join group' })).toBeVisible()
 })
 
-// Whether the page downloaded temporalito: only its file names this calendar.
-function watchPolyfill(page: Page) {
+test('without Temporal (Safari before 27.3), the calendar of New event picks a date', async ({ page, app }) => {
+  await page.addInitScript(() => {
+    delete (globalThis as { Temporal?: unknown }).Temporal
+  })
+  await app.open('groups/')
+  expect(await page.evaluate(() => 'Temporal' in globalThis)).toBe(false)
+  await create(page, 'New event')
+  const dialog = page.getByRole('dialog', { name: 'New event' })
+  await dialog.getByRole('textbox', { name: 'Title' }).fill('Trail day')
+  await dialog.getByRole('button', { name: /calendar/i }).click()
+  await page.locator('.mk-date-picker-day:not([aria-disabled="true"]):not(:disabled)').last().click()
+  await page.getByRole('button', { name: 'OK' }).click()
+  await expect(dialog.getByRole('textbox', { name: 'Date' })).toHaveValue(/^\d+\/\d+\/\d{4}$/)
+  await expect(dialog.getByRole('textbox', { name: 'Title' })).toHaveValue('Trail day')
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  await expect(snackbar(page, /"Trail day" added to/)).toBeVisible()
+})
+
+test('New event is downloaded in Groups, not in the rest of the app', async ({ page, app }) => {
+  // Only the calendar's polyfill names this calendar.
   const found: Promise<boolean>[] = []
   page.on('response', (r) => {
     if (r.url().endsWith('.js')) found.push(r.text().then((t) => t.includes('islamic-umalqura'), () => false))
   })
-  return async () => (await Promise.all(found)).includes(true)
-}
-
-test.describe('without Temporal (Safari before 27.3)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      delete (globalThis as { Temporal?: unknown }).Temporal
-    })
-  })
-
-  test('the calendar of New event loads it and picks a date', async ({ page, app }) => {
-    const downloaded = watchPolyfill(page)
-    await app.open('groups/')
-    expect(await page.evaluate(() => 'Temporal' in globalThis)).toBe(false)
-    expect(await downloaded()).toBe(false)
-    await create(page, 'New event')
-    const dialog = page.getByRole('dialog', { name: 'New event' })
-    await dialog.getByRole('textbox', { name: 'Title' }).fill('Trail day')
-    await dialog.getByRole('button', { name: /calendar/i }).click()
-    await expect.poll(downloaded).toBe(true)
-    await page.locator('.mk-date-picker-day:not([aria-disabled="true"]):not(:disabled)').last().click()
-    await page.getByRole('button', { name: 'OK' }).click()
-    await expect(dialog.getByRole('textbox', { name: 'Date' })).toHaveValue(/^\d+\/\d+\/\d{4}$/)
-    await expect(dialog.getByRole('textbox', { name: 'Title' })).toHaveValue('Trail day')
-    await dialog.getByRole('button', { name: 'Create' }).click()
-    await expect(snackbar(page, /"Trail day" added to/)).toBeVisible()
-  })
-
-  test('if it cannot load, the date is typed', async ({ page, app }) => {
-    await app.open('groups/')
-    // Fails like a lost connection, but without the browser's own console error.
-    await page.evaluate(() => {
-      const append = Node.prototype.appendChild
-      Node.prototype.appendChild = function <T extends Node>(this: Node, node: T): T {
-        if (!(node instanceof HTMLScriptElement)) return append.call(this, node) as T
-        queueMicrotask(() => node.dispatchEvent(new Event('error')))
-        return node
-      }
-    })
-    await create(page, 'New event')
-    const dialog = page.getByRole('dialog', { name: 'New event' })
-    await dialog.getByRole('textbox', { name: 'Title' }).fill('Trail day')
-    await dialog.getByRole('button', { name: /calendar/i }).click()
-    await expect(snackbar(page, /calendar could not load/)).toBeVisible()
-    await dialog.getByRole('textbox', { name: 'Date' }).fill(`12/31/${new Date().getFullYear() + 1}`)
-    await dialog.getByRole('button', { name: 'Create' }).click()
-    await expect(snackbar(page, /"Trail day" added to .* on .* 31/)).toBeVisible()
-  })
+  const downloaded = async () => (await Promise.all(found)).includes(true)
+  await app.open('')
+  await page.waitForLoadState('networkidle')
+  expect(await downloaded()).toBe(false)
+  await app.open('groups/')
+  await expect.poll(downloaded).toBe(true)
 })
 
-test('with native Temporal, the polyfill is not downloaded', async ({ page, app }) => {
-  const downloaded = watchPolyfill(page)
+test('New event opens on the first field and gives focus back', async ({ page, app }) => {
   await app.open('groups/')
-  await page.evaluate(() => {
-    ;(globalThis as { nativeTemporal?: unknown }).nativeTemporal = Temporal
-  })
   await create(page, 'New event')
-  await page.getByRole('button', { name: /calendar/i }).click()
-  await expect(page.locator('.mk-date-picker-day').first()).toBeVisible()
-  expect(await page.evaluate(() => (globalThis as { nativeTemporal?: unknown }).nativeTemporal === Temporal)).toBe(true)
-  expect(await downloaded()).toBe(false)
+  const dialog = page.getByRole('dialog', { name: 'New event' })
+  await expect(dialog.getByRole('textbox', { name: 'Title' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Create' })).toBeFocused()
+})
+
+test('if New event cannot load, a message says so and the page stays', async ({ page, app }) => {
+  // Fails like a lost connection, but without the browser's own console error.
+  await page.addInitScript(() => {
+    const append = Node.prototype.appendChild
+    Node.prototype.appendChild = function <T extends Node>(this: Node, node: T): T {
+      if (!(node instanceof HTMLScriptElement)) return append.call(this, node) as T
+      queueMicrotask(() => node.dispatchEvent(new Event('error')))
+      return node
+    }
+  })
+  await app.open('groups/')
+  await create(page, 'New event')
+  await expect(snackbar(page, /New event could not load/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Create' })).toBeVisible()
 })

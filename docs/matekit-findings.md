@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2 → 0.8.0 → 0.9.0)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2 → 0.8.0 → 0.9.0 → 0.10.1)
 
-> **Estado con 0.9.0 (2026-12-22).** mk-mail usa `@matekit/react@0.9.0`. Los números entre
+> **Estado con 0.10.1 (2026-12-25).** mk-mail usa `@matekit/react@0.10.1`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -60,7 +60,7 @@
 > | 48 `Text adaptive` en el título de un artículo | Documentado en 0.7.0 (página Text) | Sin `adaptive`: `headline-medium` fijo |
 > | 49 `Tooltip` con el hijo como `React.lazy` | **Resuelto en 0.7.1** | Rompía "Group details" en el teléfono. `GroupMainPane` vuelve a ser un Server Component |
 > | 50 `ButtonGroup` connected más ancho que la ventana | **Resuelto en 0.8.0** | "Contrast" pasa a dos filas a 320 px; sin rodeo |
-> | 51 `DateInputCalendar` rompe la página sin `Temporal` | **Resuelto en mk-mail** | iPhone 16 real. Con el polyfill `temporalito`, del autor; falta verlo en el iPhone |
+> | 51 `DateInputCalendar` rompe la página sin `Temporal` | **Resuelto en 0.10.0** | matekit trae `temporalito`; se borró la carga de `EventDialog`. Falta verlo en el iPhone |
 > | 52 `Tooltip` de un enlace en iPhone: sale el menú del sistema | Abierto | iPhone 16 real; sin rodeo |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
@@ -812,8 +812,12 @@ comprobar VoiceOver, así que esos puntos siguen pendientes en el teléfono en l
   `MK_TEMPORAL_UNAVAILABLE` y, sin un límite de error, cae la página entera.
 - **Decisión del autor (2026-12-23):** el botón no se oculta, ni en matekit ni acá; el autor crea aparte un polyfill de
   `Temporal`.
-- **Acá:** `temporalito` 0.1.2 (`temporalito/global`). `EventDialog` lo pide al abrirse solo si falta `Temporal`, y el
-  calendario se abre cuando ya está; si no se pudo bajar, un aviso pide escribir la fecha. Con `Temporal` nativo no se baja.
+- **Primero acá (2026-12-24):** `EventDialog` cargaba `temporalito/global` si faltaba `Temporal`; el autor eligió una fecha
+  en Safari 27.0.1 de macOS.
+- **Resuelto en 0.10.0:** matekit depende de `temporalito` y el calendario anda solo. Se borraron la carga, el aviso si
+  fallaba y la dependencia. Costo: el polyfill viaja con el calendario también si hay `Temporal` nativo.
+- **0.10.1:** en la 0.10.0, Next.js llevaba el polyfill con un `DateInput` aunque no tuviera calendario. Acá además
+  `AppShell` traía "New event" a todas las páginas: ahora se carga solo en Groups.
 
 ### 52. La pulsación larga en un enlace con `Tooltip` abre el menú del sistema en iPhone
 

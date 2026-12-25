@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   EditIcon,
   ExtendedFab,
@@ -25,15 +25,19 @@ import {
   SettingsIcon,
   SnackbarHost,
   usePaneScaffold,
+  useSnackbar,
 } from '@matekit/react'
 
 import { ComposeProvider, useCompose } from './compose/ComposeProvider'
 import { ComposeFabState, useComposeFab } from './inbox/ComposeFabState'
 import { DESTINATIONS } from './destinations'
 import { GroupsFabMenu } from './groups/GroupsFabMenu'
-import { EventDialog } from './groups/EventDialog'
+import type { EventDialog as EventDialogType } from './groups/EventDialog'
 import { InviteSheet } from './groups/InviteSheet'
 import { RouteSignal } from './RouteSignal'
+
+// "New event" brings the calendar and its Temporal polyfill (about 30 kB gzip), and only Groups uses it.
+const loadEventDialog = () => import('./groups/EventDialog')
 
 /**
  * The app frame (Reply's ReplyNavigationWrapper + NavHost): matekit's PaneScaffold with the
@@ -63,6 +67,24 @@ function Frame({ children }: { children: ReactNode }) {
   const [railOpen, setRailOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [eventOpen, setEventOpen] = useState(false)
+  const [EventDialog, setEventDialog] = useState<typeof EventDialogType | null>(null)
+  const snackbar = useSnackbar()
+
+  // Ahead of time in Groups, so the dialog opens at once. If it fails, opening it tries again and says so.
+  const inGroups = pathname.startsWith('/groups')
+  useEffect(() => {
+    if (inGroups) loadEventDialog().catch(() => {})
+  }, [inGroups])
+
+  const openEvent = async () => {
+    try {
+      const loaded = await loadEventDialog()
+      setEventDialog(() => loaded.EventDialog)
+      setEventOpen(true)
+    } catch {
+      void snackbar.show({ message: 'New event could not load. Check your connection' })
+    }
+  }
 
   // Inbox and Direct Messages are list-detail; "/inbox/<id>/" and "/messages/<id>/" look at the detail.
   const listDetail = DESTINATIONS[0]!.matches(pathname) || pathname.startsWith('/messages')
@@ -74,20 +96,20 @@ function Frame({ children }: { children: ReactNode }) {
     <>
       {listDetail ? (
         <PaneScaffold pane={pane}>
-          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} onNewEvent={() => setEventOpen(true)} />
+          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} onNewEvent={() => void openEvent()} />
           {children}
         </PaneScaffold>
       ) : (
         // Single-pane screens (Articles, Settings, the groups grid) fill the width (matekit 0.1.1); a
         // group page adds the supporting pane.
         <PaneScaffold variant="supporting" pane={groupPane}>
-          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} onNewEvent={() => setEventOpen(true)} />
+          <Navigation pathname={pathname} onMenu={() => setRailOpen(true)} onCompose={() => openCompose()} onInvite={() => setInviteOpen(true)} onNewEvent={() => void openEvent()} />
           {children}
         </PaneScaffold>
       )}
 
       <InviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
-      <EventDialog open={eventOpen} onClose={() => setEventOpen(false)} />
+      {EventDialog && <EventDialog open={eventOpen} onClose={() => setEventOpen(false)} />}
 
       {/* Reply's modal navigation drawer, opened from the rail's menu button. matekit has no
           drawer; its equivalent is the modal (expanded) rail, like Compose's ModalWideNavigationRail. */}
