@@ -32,7 +32,8 @@ Con poco tiempo: los puntos en **negrita**, en un solo teléfono.
       de cuentas y el calendario, sin salir de la página. Desde un correo vuelve a la lista.
 - [ ] El rail expandido (tablet): arrastrarlo hacia el borde lo cierra.
 - [ ] Los chips y las respuestas sugeridas se desplazan de costado si no entran.
-- [ ] Una pulsación larga en un botón de ícono muestra su nombre.
+- [ ] Una pulsación larga en un botón de ícono muestra su nombre. En iPhone, si el ícono es un enlace ("Back to
+      conversations"), sale el menú del sistema: es lo esperado.
 - [ ] El control de tamaño de texto (Settings) se mueve con el dedo.
 
 ## Pantalla y sistema

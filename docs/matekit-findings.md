@@ -61,7 +61,7 @@
 > | 49 `Tooltip` con el hijo como `React.lazy` | **Resuelto en 0.7.1** | Rompía "Group details" en el teléfono. `GroupMainPane` vuelve a ser un Server Component |
 > | 50 `ButtonGroup` connected más ancho que la ventana | **Resuelto en 0.8.0** | "Contrast" pasa a dos filas a 320 px; sin rodeo |
 > | 51 `DateInputCalendar` rompe la página sin `Temporal` | **Resuelto en 0.10.0** | matekit trae `temporalito`; se borró la carga de `EventDialog`. Falta verlo en el iPhone |
-> | 52 `Tooltip` de un enlace en iPhone: sale el menú del sistema | Abierto | iPhone 16 real; sin rodeo |
+> | 52 `Tooltip` de un enlace en iPhone: sale el menú del sistema | Cerrado: es lo esperado (ADR-0021) | iPhone 16 real; documentado en matekit |
 
 Lo que encontró mk-mail al armar el port de Reply con matekit (ítem 24a del plan). Ordenado por
 importancia. Cada uno dice cómo se vio (nivel de evidencia) y, si hubo que rodearlo, dónde está el
@@ -823,7 +823,8 @@ comprobar VoiceOver, así que esos puntos siguen pendientes en el teléfono en l
 
 - **Qué:** en "Back to conversations" sale el menú del enlace y no la etiqueta. El `Tooltip` cancela el evento
   `contextmenu`, que Safari de iOS no parece emitir (falta confirmarlo en el equipo).
-- **Para matekit:** decidir si gana la etiqueta (`-webkit-touch-callout: none`) o el menú, que deja abrir en otra pestaña.
+- **Decisión del autor (2026-12-25):** gana el menú del sistema, que deja abrir el enlace en otra pestaña. Quedó documentado
+  en matekit (ADR-0021 y la página de `Tooltip`).
 
 ## Actualización a matekit 0.11.0 (2026-12-25)
 
