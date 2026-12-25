@@ -1,6 +1,6 @@
-# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2 → 0.8.0 → 0.9.0 → 0.10.1)
+# Hallazgos en matekit (@matekit/react 0.1.0 → 0.1.1 → 0.2.0 → 0.3.0 → 0.4.0 → 0.4.1 → 0.5.0 → 0.6.1 → 0.7.0 → 0.7.1 → 0.7.2 → 0.8.0 → 0.9.0 → 0.10.1 → 0.11.0)
 
-> **Estado con 0.10.1 (2026-12-25).** mk-mail usa `@matekit/react@0.10.1`. Los números entre
+> **Estado con 0.11.0 (2026-12-25).** mk-mail usa `@matekit/react@0.11.0`. Los números entre
 > corchetes son los del plan de matekit (M…).
 >
 > | Hallazgo | Estado | Cómo se verificó / qué quedó |
@@ -824,3 +824,14 @@ comprobar VoiceOver, así que esos puntos siguen pendientes en el teléfono en l
 - **Qué:** en "Back to conversations" sale el menú del enlace y no la etiqueta. El `Tooltip` cancela el evento
   `contextmenu`, que Safari de iOS no parece emitir (falta confirmarlo en el equipo).
 - **Para matekit:** decidir si gana la etiqueta (`-webkit-touch-callout: none`) o el menú, que deja abrir en otra pestaña.
+
+## Actualización a matekit 0.11.0 (2026-12-25)
+
+`components/Avatar.tsx` usa el `Avatar` de matekit (M47) y se borró su CSS. Solo queda lo de la app: de dónde sale la foto y
+cómo se arman las iniciales.
+
+- **Arregla un error propio:** si una foto no cargaba, Chrome y Safari dibujaban su icono de imagen rota sobre las
+  iniciales. El comentario del componente decía lo contrario; no se había comprobado.
+- **Cambia el color de las iniciales:** Primary Container, el del kit, en lugar de Secondary Container.
+- **La pareja de un chat de grupo** mide 28, que no es uno de los tres tamaños de Material (24, 32 y 40): va con `style`.
+- Las fotos ya no llevan `loading="lazy"`: son un fondo CSS (ADR-0060 de matekit).

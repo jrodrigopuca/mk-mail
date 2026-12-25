@@ -18,31 +18,6 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-/* --- Avatar --- */
-/* Initials and photo stacked with grid (not position): positioned content would paint over the
-   check of a ListItemCheckbox (see docs/matekit-findings.md, finding 30). */
-.avatar {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  overflow: hidden;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-  font: var(--md-sys-typescale-title-medium-weight) var(--md-sys-typescale-title-medium-size) / 1
-    var(--md-sys-typescale-title-medium-font);
-}
-
-.avatar > * {
-  grid-area: 1 / 1;
-}
-
-.avatar > img {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
 /* --- Inbox list pane --- */
 /* A row focused with the keyboard stops below the sticky bar (the bar publishes its height on its parent). */
 .mk-pane:has(> .inbox-bar) {
@@ -230,17 +205,17 @@ body {
   flex: none;
 }
 
-.group-avatar > .avatar {
+.group-avatar > .mk-avatar {
   position: absolute;
   box-shadow: 0 0 0 2px var(--md-sys-color-surface);
 }
 
-.group-avatar > .avatar:first-child {
+.group-avatar > .mk-avatar:first-child {
   inset-block-start: 0;
   inset-inline-start: 0;
 }
 
-.group-avatar > .avatar:last-child {
+.group-avatar > .mk-avatar:last-child {
   inset-block-end: 0;
   inset-inline-end: 0;
 }
